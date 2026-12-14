@@ -1,0 +1,1037 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Vega 3D Enterprise Load Core API",
+    "version": "13.2.0",
+    "description": "Zero-Torch, pure-stdlib on-premise REST API wrapping statically linked C++20 3D load planning engines (Fleet Planner, Offline CLP, Eurotruck 2-Stage) with mandatory independent physical auditing and bounded semaphore concurrency (VEGA_MAX_CONCURRENT)."
+  },
+  "servers": [
+    {
+      "url": "https://vegaload.eu"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "VegaApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Vega-Key",
+        "description": "Constant-time verified API key (env VEGA_API_KEY, default demo key: vega-demo-2026)."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "error"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": false
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "version",
+          "zero_torch_mode",
+          "max_concurrent",
+          "solvers"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "version": {
+            "type": "string",
+            "example": "13.2.0"
+          },
+          "zero_torch_mode": {
+            "type": "boolean",
+            "example": true
+          },
+          "auth_required": {
+            "type": "boolean",
+            "example": true
+          },
+          "concurrent_offline_solvers": {
+            "type": "boolean",
+            "example": true
+          },
+          "max_concurrent": {
+            "type": "integer",
+            "example": 4
+          },
+          "active_solvers": {
+            "type": "integer",
+            "example": 0
+          },
+          "solvers": {
+            "type": "object",
+            "properties": {
+              "v5_core": {
+                "type": "boolean"
+              },
+              "offline_clp": {
+                "type": "boolean"
+              },
+              "eurotruck_2stage": {
+                "type": "boolean"
+              },
+              "fleet_planner": {
+                "type": "boolean"
+              }
+            }
+          },
+          "dll_paths": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "FleetItem": {
+        "type": "object",
+        "required": [
+          "l",
+          "w",
+          "h",
+          "weight"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "sku": {
+            "type": "string",
+            "example": "FOOD-01"
+          },
+          "name": {
+            "type": "string",
+            "example": "Food Pack S1"
+          },
+          "l": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Length in mm",
+            "example": 600
+          },
+          "w": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Width in mm",
+            "example": 400
+          },
+          "h": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Height in mm",
+            "example": 350
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Unit weight in kg",
+            "example": 18.0
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "example": 28
+          },
+          "stop_id": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "example": 1
+          },
+          "upright_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "fragile": {
+            "type": "boolean",
+            "default": false
+          },
+          "max_top_load_kg": {
+            "type": "number",
+            "minimum": 0,
+            "example": 300.0
+          },
+          "pallet_mode": {
+            "oneOf": [
+              {
+                "type": "string",
+                "example": "auto"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "group_bits": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "example": 1
+          },
+          "forbid_pallet_bits": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "example": 6
+          },
+          "forbid_vehicle_bits": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "example": 2
+          }
+        }
+      },
+      "FleetRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "vehicle": {
+            "oneOf": [
+              {
+                "type": "string",
+                "example": "EU_TRAILER_DE_40T"
+              },
+              {
+                "type": "object"
+              }
+            ],
+            "default": "EU_TRAILER_13_6M"
+          },
+          "pallets": {
+            "oneOf": [
+              {
+                "type": "string",
+                "example": "AUTO"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            ],
+            "default": "EUR"
+          },
+          "min_box_support": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1.0,
+            "default": 1.0,
+            "example": 0.8
+          },
+          "min_deck_support": {
+            "type": "number",
+            "minimum": 0.7,
+            "maximum": 1.0,
+            "default": 1.0,
+            "example": 0.7
+          },
+          "auto_loose_oversized": {
+            "type": "boolean",
+            "default": true
+          },
+          "allow_mixed_rows": {
+            "type": "boolean",
+            "default": true
+          },
+          "pallet_clearance_mm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200,
+            "default": 0
+          },
+          "max_pallet_height_mm": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time_budget_ms": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 5000,
+            "default": 260
+          },
+          "include_baseline": {
+            "type": "boolean",
+            "default": true
+          },
+          "include_pallet_decks": {
+            "type": "boolean",
+            "default": true
+          },
+          "truck_index": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/FleetItem"
+            }
+          }
+        }
+      },
+      "OfflineClpRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "container": {
+            "type": "object",
+            "properties": {
+              "L": {
+                "type": "integer",
+                "default": 587
+              },
+              "W": {
+                "type": "integer",
+                "default": 233
+              },
+              "H": {
+                "type": "integer",
+                "default": 220
+              },
+              "max_weight": {
+                "type": "number"
+              }
+            }
+          },
+          "time_limit_sec": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 10.0,
+            "default": 0.45
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 17
+          },
+          "upright_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "l",
+                "w",
+                "h"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "l": {
+                  "type": "integer",
+                  "example": 108
+                },
+                "w": {
+                  "type": "integer",
+                  "example": 76
+                },
+                "h": {
+                  "type": "integer",
+                  "example": 30
+                },
+                "qty": {
+                  "type": "integer",
+                  "default": 1,
+                  "example": 40
+                },
+                "r1": {
+                  "type": "integer",
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "r2": {
+                  "type": "integer",
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "r3": {
+                  "type": "integer",
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "weight": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "EurotruckRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "max_pallet_height_mm": {
+            "type": "integer",
+            "minimum": 144,
+            "maximum": 2550,
+            "default": 2450
+          },
+          "use_v2": {
+            "type": "boolean",
+            "default": true
+          },
+          "allow_second_tier": {
+            "type": "boolean",
+            "default": true
+          },
+          "include_pallet_decks": {
+            "type": "boolean",
+            "default": true
+          },
+          "truck_index": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/FleetItem"
+            }
+          }
+        }
+      },
+      "CsvImportRequest": {
+        "type": "object",
+        "required": [
+          "csv"
+        ],
+        "properties": {
+          "csv": {
+            "type": "string",
+            "description": "Raw UTF-8 CSV content (',' or ';' delimiter, optional UTF-8 BOM).",
+            "example": "stop_id,sku,name,length_mm,width_mm,height_mm,weight_kg,qty,upright_only,fragile,max_top_load_kg,pallet_mode,group_bits,forbid_pallet_bits,forbid_vehicle_bits\n1,FOOD-01,Food Pack S1,600,400,350,18.0,28,1,0,300,auto,1,6,2"
+          },
+          "trip_id": {
+            "type": "string",
+            "description": "Optional trip_id/order_id row filter."
+          },
+          "unit_scale_to_mm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 1
+          }
+        }
+      },
+      "PackRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fleet",
+              "offline_clp",
+              "eurotruck",
+              "titan",
+              "symbolic",
+              "v13",
+              "v11"
+            ],
+            "default": "fleet"
+          },
+          "container": {
+            "type": "object"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health & native C++ solver readiness",
+        "tags": [
+          "System"
+        ],
+        "responses": {
+          "200": {
+            "description": "Server is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check alias (/api/health)",
+        "tags": [
+          "System"
+        ],
+        "responses": {
+          "200": {
+            "description": "Server is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "OpenAPI 3.0.3 schema document",
+        "tags": [
+          "System"
+        ],
+        "responses": {
+          "200": {
+            "description": "OpenAPI JSON",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/docs": {
+      "get": {
+        "summary": "Built-in offline API documentation UI (no external CDN)",
+        "tags": [
+          "System"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML documentation page",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/fleet/presets": {
+      "get": {
+        "summary": "List 6 pallet presets, 14 vehicle/ISO container presets, and cargo segregation bitmasks",
+        "tags": [
+          "Fleet Planner"
+        ],
+        "responses": {
+          "200": {
+            "description": "Presets catalog",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/fleet": {
+      "post": {
+        "summary": "Solve multi-vehicle hybrid 2-stage palletization + loose cargo + multi-stop axle balance",
+        "tags": [
+          "Fleet Planner"
+        ],
+        "security": [
+          {
+            "VegaApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Audited fleet loading plan + Three.js scene boxes",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Validation or solver error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Vega-Key header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fleet/recommend": {
+      "post": {
+        "summary": "Rank candidate vehicles and ISO containers by estimated EUR trip cost",
+        "tags": [
+          "Fleet Planner"
+        ],
+        "security": [
+          {
+            "VegaApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "items"
+                ],
+                "properties": {
+                  "vehicles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "pallets": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "min_box_support": {
+                    "type": "number",
+                    "default": 1.0
+                  },
+                  "min_deck_support": {
+                    "type": "number",
+                    "default": 1.0
+                  },
+                  "auto_loose_oversized": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "time_budget_ms": {
+                    "type": "integer",
+                    "default": 260
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/FleetItem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cost-ranked vehicle recommendations",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Validation or solver error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Vega-Key header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fleet/manifest": {
+      "post": {
+        "summary": "Generate standalone printable HTML/SVG warehouse loading blueprint or audited JSON manifest",
+        "tags": [
+          "Fleet Planner"
+        ],
+        "security": [
+          {
+            "VegaApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FleetRequest"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "format": {
+                        "type": "string",
+                        "enum": [
+                          "html",
+                          "json"
+                        ],
+                        "default": "html"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Standalone HTML/SVG blueprint or JSON manifest",
+            "content": {
+              "text/html": {},
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Validation or solver error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Vega-Key header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fleet/import-csv": {
+      "post": {
+        "summary": "Parse and validate ERP/WMS CSV order (comma or semicolon delimiter, UTF-8 BOM, auto column mapping)",
+        "tags": [
+          "Fleet Planner"
+        ],
+        "security": [
+          {
+            "VegaApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit_scale_to_mm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvImportRequest"
+              }
+            },
+            "text/csv": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validated normalized items ready for POST /api/fleet",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Validation or solver error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Vega-Key header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/offline-clp": {
+      "post": {
+        "summary": "Single-container 3D-CLP (vega_offline_clp, strict 100% support, sub-second C++20)",
+        "tags": [
+          "Offline CLP"
+        ],
+        "security": [
+          {
+            "VegaApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfflineClpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Audited single-container 3D-CLP packing",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Validation or solver error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Vega-Key header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/eurotruck": {
+      "post": {
+        "summary": "Specialized EUR 1200x800 to 13.6 m 5-axle Euro-trailer 2-stage solver",
+        "tags": [
+          "Eurotruck 2-Stage"
+        ],
+        "security": [
+          {
+            "VegaApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EurotruckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Audited 5-axle Euro-trailer plan",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Validation or solver error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Vega-Key header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pack": {
+      "post": {
+        "summary": "Unified packing dispatcher (supports fleet, offline_clp, eurotruck, and optional neural titan/v13/v11)",
+        "tags": [
+          "Unified"
+        ],
+        "security": [
+          {
+            "VegaApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Audited packing response",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Validation or solver error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Vega-Key header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

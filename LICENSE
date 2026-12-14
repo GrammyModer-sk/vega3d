@@ -1,0 +1,26 @@
+VEGA 3D — PUBLIC VERIFICATION & COMMERCIAL IP NOTICE
+Copyright (c) 2026 Oleksii Pometun (VegaLoad / Independent Research, Kosice, Slovakia).
+
+1. VERIFICATION AUDITORS, OPENAPI SCHEMA & CLIENT EXAMPLES (MIT LICENSE)
+The standalone verification scripts (`auditors/vega_fleet_audit.py`,
+`auditors/br_loader_and_auditor.py`), the OpenAPI schema (`api/openapi.json`),
+and client examples (`examples/*`) are licensed under the MIT License for
+independent verification, benchmarking, and integration evaluation:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of these verification files to use, copy, modify, and distribute them, subject
+to including this copyright and permission notice. These files are provided
+"AS IS", without warranty of any kind.
+
+2. PROPRIETARY SOFTWARE & TECHNICAL DOCUMENTATION (ALL RIGHTS RESERVED)
+All Vega 3D optimization engines (`vega_offline_clp`, `vega_fleet_planner`,
+`vega_eurotruck_2stage`, `AUTO_FLEET_MIX`, and optional neural models), their
+C++20 source code, compiled binaries (.dll / .so), and proprietary algorithms
+are strictly proprietary — All Rights Reserved by Oleksii Pometun.
+
+The Technical Paper (`docs/VEGA_TECHNICAL_PAPER.pdf`) and Executive Brief
+(`docs/PITCH_ONEPAGER.html`) may be read and shared unmodified for technical
+and commercial evaluation only.
+
+For binary evaluation packages, OEM licensing, or IP acquisition:
+oleksii.pometun@vegaload.eu | https://vegaload.eu

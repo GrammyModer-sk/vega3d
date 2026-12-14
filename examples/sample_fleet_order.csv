@@ -1,0 +1,5 @@
+sku,length_mm,width_mm,height_mm,weight_kg,qty,stop_id,cargo_group,max_top_load_kg,palletizable
+FOOD-BEVERAGE-CASE,600,400,300,18.5,48,1,FOOD,250,1
+FOOD-DAIRY-BOX,400,300,250,12.0,64,2,FOOD,180,1
+STEEL-BEAM-LONG,3200,400,350,420.0,2,2,NEUTRAL,0,0
+HAZMAT-SOLVENT-DRUM,600,400,450,35.0,16,1,HAZMAT,120,1

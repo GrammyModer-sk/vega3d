@@ -1,0 +1,122 @@
+# Vega 3D (v13.2) — Sub-Second Native C++20 Spatial Optimization & 5-Axle EU Load Compliance
+
+[![Live 3D Demo](https://img.shields.io/badge/Live%20Demo-vegaload.eu-4F2CC2?style=flat-square)](https://vegaload.eu)
+[![Technical Paper](https://img.shields.io/badge/Technical%20Paper-8--Page%20PDF-166534?style=flat-square)](https://vegaload.eu/VEGA_TECHNICAL_PAPER.pdf)
+[![1-Page Brief](https://img.shields.io/badge/Executive%20Brief-1--Page%20PDF-0F172A?style=flat-square)](https://vegaload.eu/PITCH_ONEPAGER.html)
+[![OpenAPI 3.0.3](https://img.shields.io/badge/REST%20API-OpenAPI%203.0.3-475569?style=flat-square)](https://vegaload.eu/docs)
+[![Zero GPU](https://img.shields.io/badge/Runtime-C%2B%2B20%20AVX2%20%7C%200%20GPU%20%7C%200%20PyTorch-0F172A?style=flat-square)](#production-architecture)
+
+> **Official Technical Showcase, OpenAPI Contract & Independent Zero-Trust Physical Auditors for Vega 3D.**
+> Built by **Oleksii Pometun** ([VegaLoad / Independent Research](https://vegaload.eu), Košice, Slovakia).
+>
+> *Note: This public repository publishes the compiled Technical Paper, OpenAPI 3.0.3 specification, client quickstart examples, and standalone zero-import physical auditors so CTOs and OR leads can independently verify every physical law and live API response. Proprietary C++20 solver source code and binaries are licensed commercially or transferred under IP acquisition.*
+
+---
+
+## Live Interactive Environment & Documentation
+
+| Resource | URL | Description |
+| :--- | :--- | :--- |
+| **Live 3D Sandbox & CSV Upload** | **https://vegaload.eu** | Interactive Three.js 3D load inspector backed live by Linux C++20 `.so` solvers (zero GPU) |
+| **8-Page Technical Paper (PDF)** | **[VEGA_TECHNICAL_PAPER.pdf](./docs/VEGA_TECHNICAL_PAPER.pdf)** ([live](https://vegaload.eu/VEGA_TECHNICAL_PAPER.pdf)) | Full 5-axle EU static equations, $\hat{V}$ residual-air bound, audit protocol & verified ablations |
+| **1-Page Executive & ROI Brief** | **[PITCH_ONEPAGER.html](./docs/PITCH_ONEPAGER.html)** ([live](https://vegaload.eu/PITCH_ONEPAGER.html)) | Build-vs.-Buy economics for WMS/TMS vendors & commercial transaction structures |
+| **Interactive REST API Console** | **https://vegaload.eu/docs** ([schema](./api/openapi.json)) | OpenAPI 3.0.3 endpoints for Fleet Planner, Offline 3D-CLP, Eurotruck 2-Stage & CSV import |
+
+---
+
+## Verified Benchmark Results (100% Independently Audited)
+
+### 1. Offline 3D Container Loading (`vega_offline_clp` · Bischoff–Ratcliff BR1–BR15)
+Strict **100% bottom support**, per-axis `(r1, r2, r3)` orientation masks, paired alternating-order runs on Debian 12 Bookworm (`cpu=4`, `<= 4` threads), independently audited by [`auditors/br_loader_and_auditor.py`](./auditors/br_loader_and_auditor.py).
+
+| Solver / Run | Scope & Time Cap | BR1–7 (700) | BR8–15 (800) | **BR1–15 (1,500)** | Avg Latency | Audit |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| **Vega 3D v13.2 (FINAL-1)** | **Full 1,500 · 0.30 s** | **94.282%** | **90.279%** | **92.147%** | **284.3 ms** | **1,500 / 1,500** |
+| **Vega 3D v13.2 (FINAL-2)** | **Full 1,500 · 0.30 s (repeat)** | **94.278%** | **90.272%** | **92.141%** | **284.6 ms** | **1,500 / 1,500** |
+| Vega 3D Batch Mode | All-60 · 3.0 s cap | — | **90.339%** | **92.418%** | 3.0 s cap | **60 / 60** |
+| Frozen Baseline v13.1 | Full 1,500 · 0.50 s | 93.972% | 89.563% | 91.621% | 440.8 ms | 1,500 / 1,500 |
+| BRKGA (C++20 baseline) | Full 1,500 · ≤ 0.50 s | — | — | 80.31% | 504.0 ms | 1,500 / 1,500 |
+| Greedy DFTRC-2 (C++20) | Full 1,500 · greedy | — | — | 74.87% | 1.0 ms | 1,500 / 1,500 |
+
+- **+11.84 pp** over C++20 BRKGA and **+17.28 pp** over Greedy DFTRC-2 across all 1,500 containers.
+- Embedded depth-matched `int16` leaf oracle trained exclusively on 3.15M synthetic search states (**zero overlap with BR1–BR15**).
+
+---
+
+### 2. Multi-Stop 5-Axle Fleet Planner & `AUTO_FLEET_MIX` (`vega_fleet_planner`)
+5-thread C++20 two-stage palletization, 14 vehicle/ISO presets (including 11-EUR maritime pinwheel in 20ft), 6 pallet standards (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, `AUTO`, `NONE` multi-lane loose cargo with longitudinal axle-corridor shifting), 2nd-tier stacking, 6-group segregation (`FOOD`/`HAZMAT`/`CHEMICAL`/`ODOR`/`PHARMA`/`CHILLED`), rear-door LIFO, and exact 2-beam 5-axle EU statics checked after **every** unloading stop. Audited strictly under `python -O` via [`auditors/vega_fleet_audit.py`](./auditors/vega_fleet_audit.py).
+
+| Suite / Comparison | Orders | Verified Output | Avg Latency | Audit (`python -O`) |
+| :--- | ---: | :--- | ---: | :---: |
+| **`trucks_30` (Vega v13.2)** | **30** | **68 trucks · 1,729 pallets (−29.9% vs. Greedy)** | **214.5 ms** | **30 / 30** |
+| *vs. Google OR-Tools CP-SAT* | 30 | 20/30 solved (**124× slower**) | 26,700 ms | 20 / 30 |
+| *vs. WMS Greedy Shelf* | 30 | 97 trucks · 17 axle-limit violations | 215.0 ms | 13 / 30 |
+| `csv_20` (`benchmark_20_trucks`) | 20 | **45 trucks** · 1,083 pallets | 225.6 ms | **20 / 20** |
+| `Suite A + Suite B` (multi-stop) | 60 | **106 trucks** · 2,687 pallets | **100.2 ms** | **60 / 60** |
+| `fuzz250` + Loose `NONE` 33-crate | 251 | 290t + **1t (63.39% fill, Drive 9.46t ≤ 11.5t)** | **9.3 / 0.2 ms** | **251 / 251** |
+| **`AUTO_FLEET_MIX` (Heterogeneous)** | **100** | **€345,260 vs. €426,800 (−19.1% EUR · −52.4% ADR+FOOD)** | **< 0.3 s** | **100 / 100** |
+| `vega_eurotruck_2stage` | 60 | EUR pallets → 13.6 m 5-axle LIFO | **2–5 ms** | **60 / 60** |
+
+**Combined Physical Audit:** `461 / 461` Fleet + Mix orders PASS (`361/361` homogeneous + `100/100` heterogeneous) + `60/60` Eurotruck PASS + `13/13` unit tests PASS under `python -O`.
+
+---
+
+### 3. Optional Decoupled Online K=1 Neural Reference (`[1500:1600]` Blind Slice)
+Pure CPU C++20 AVX2 stack (1.07 MB total, zero GPU, zero PyTorch), bounded analytically by residual-air capacity $\hat{V}(S) = F_{\mathrm{cur}}(S) + \mathrm{TopAir}(S)\cdot\sigma(z_\theta(S))$:
+
+| Method (400 blind episodes, $10\times 10\times 10$) | Setting 1 Macro | `cut_1` | Setting 3 (100% Sup.) | Avg ms | Strict S1 Audit |
+| :--- | ---: | ---: | ---: | ---: | :---: |
+| **Vega 3D v13 (Photon + Pulsar, 0 GPU)** | **77.66%** | **80.62%** | 71.20% | 133.9 ms | **400 / 400** ($p = 1.2\times 10^{-5}$) |
+| **Vega 3D v11 Fast (0 GPU)** | 77.13% | 80.07% | **71.66%** | **67.7 ms** | **400 / 400** ($p = 8.8\times 10^{-4}$) |
+| AR2L (NeurIPS 2023, K=5, PyTorch CPU) | 75.82% | 76.03% | — | 189.1 ms | 46 / 400 (relaxed) |
+| PCT (ICLR 2022, K=1, PyTorch CPU) | 75.56% | 75.85% | 56.11% | 188.1 ms | 46 / 400 (relaxed) |
+
+*(In 6-orientation mode, Vega v13 achieves **83.50%** in 87 ms.)*
+
+---
+
+## Independent Zero-Trust Physical Auditors
+
+We publish the exact standalone auditors used in our CI and benchmark harnesses — pure Python stdlib, zero solver imports, and enforced even under `python -O`:
+
+- [`auditors/vega_fleet_audit.py`](./auditors/vega_fleet_audit.py) — verifies 1-to-1 inventory coverage, exact 2D rectangle-union sweep-line support, 2D convex-hull CoM, top-down vertical force-DAG crushing cascade, rigid $90^\circ$ rotation, 2nd-tier pallet stacking, cargo segregation bitmasks, multi-stop LIFO extraction, and exact per-stop 2-beam 5-axle EU static equilibrium (`< 1e-4` solver-vs-auditor parity).
+- [`auditors/br_loader_and_auditor.py`](./auditors/br_loader_and_auditor.py) — verifies bounds, `(r1, r2, r3)` orientation legality, inventory limits, pairwise 3D AABB non-overlap, and exact 100% bottom-face support on OR-Library `thpack1..15`.
+
+---
+
+## Production Architecture
+
+- **Zero-Torch C++20 Core:** `vega_fleet_planner`, `vega_offline_clp`, `vega_eurotruck_2stage` compiled as self-contained shared libraries (`.dll` Win x64 / `.so` Debian 12 Bookworm, `max GLIBC_2.36`, static `libstdc++`/`libgcc`, 0 OpenMP, 0 copyleft/GPL dependencies).
+- **Thread-Safe C ABI:** `thread_local` solver arenas callable from Python, C#, Java, Go, Rust, or C++.
+- **Air-Gapped Packaging:** `< 150 MB` multi-stage Docker image, `< 10 ms` cold start, `X-Vega-Key` auth, `VEGA_MAX_CONCURRENT` semaphore, ERP/WMS CSV importer, and printable HTML/SVG warehouse loading blueprints.
+
+---
+
+## Quickstart: Call the Live Production API
+
+Run the zero-dependency Python client against the live Linux C++20 deployment at `https://vegaload.eu`:
+
+```bash
+python examples/client_quickstart.py
+```
+
+Or test directly with `curl`:
+
+```bash
+curl -s https://vegaload.eu/health
+```
+
+---
+
+## Commercial Evaluation, OEM Licensing & IP Acquisition
+
+Vega 3D is built for **WMS, TMS, and ERP software vendors** and **enterprise 3PL / retail logistics operators**:
+
+1. **Free 24h CSV Shadow Audit & Binary Evaluation (`VEGA_EVAL_DEMO.zip`):** Send 20–50 anonymized WMS/TMS orders or request the stripped Windows/Linux evaluation package + Docker image.
+2. **Perpetual On-Premise OEM C++20 SDK License:** Full source code & unlimited air-gapped deployments with €0 per-call fees.
+3. **Exclusive Full IP Acquisition:** Complete source ownership transfer, reproducible build scripts, SHA-256 manifest, optional online K=1 neural stack, and engineering handover.
+
+- **Founder & Principal Author:** Oleksii Pometun (VegaLoad / Independent Research, Košice, Slovakia)
+- **Email:** [oleksii.pometun@vegaload.eu](mailto:oleksii.pometun@vegaload.eu)
+- **LinkedIn:** [linkedin.com/in/oleksii-pometun](https://www.linkedin.com/in/oleksii-pometun)
+- **Live Demo:** [https://vegaload.eu](https://vegaload.eu)

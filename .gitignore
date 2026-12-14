@@ -1,0 +1,22 @@
+# Guardrails: NEVER commit proprietary C++ source, compiled binaries, weights, or archives
+*.cpp
+*.hpp
+*.cc
+*.cxx
+*.h
+*.dll
+*.so
+*.dylib
+*.exe
+*.bin
+*.pt
+*.pth
+*.onnx
+*.zip
+*.tar.gz
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VEGA 3D - Technical &amp; IP Brief (v13.2)</title>
+<link rel="shortcut icon" href="./favicon.ico" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHJlY3QgeD0iMy41IiB5PSIzLjUiIHdpZHRoPSIxOTMiIGhlaWdodD0iMTkzIiByeD0iMjgiIGZpbGw9IiMwQTBBMEEiIHN0cm9rZT0iIzRFNTQ2MyIgc3Ryb2tlLXdpZHRoPSI3Ii8+PHJlY3QgeD0iMjguMDAiIHk9IjI4LjAwIiB3aWR0aD0iODEuMDkiIGhlaWdodD0iNjQuMzEiIHJ4PSIzIiBmaWxsPSIjRkZGRkZGIi8+PHJlY3QgeD0iMjguMDAiIHk9IjEwMi4wOSIgd2lkdGg9IjgxLjA5IiBoZWlnaHQ9IjY5LjkxIiByeD0iMyIgZmlsbD0iI0ZGRkZGRiIvPjxyZWN0IHg9IjExOC44NyIgeT0iMjguMDAiIHdpZHRoPSI1My4xMyIgaGVpZ2h0PSIzOS4xNCIgcng9IjMiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIxMTguODciIHk9Ijc2Ljk0IiB3aWR0aD0iNTMuMTMiIGhlaWdodD0iMzIuMTYiIHJ4PSIzIiBmaWxsPSIjRkZGRkZGIi8+PHBvbHlnb24gcG9pbnRzPSIxMjEuNjEsMTMxLjQxIDE1OS40NywxMzEuNDEgMTY5LjI2LDEyMS42MSAxMzEuNDEsMTIxLjYxIiBmaWxsPSIjQjhBMUYzIiBzdHJva2U9IiNCOEExRjMiIHN0cm9rZS13aWR0aD0iNC44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSIxNTkuNDcsMTMxLjQxIDE2OS4yNiwxMjEuNjEgMTY5LjI2LDE1OS40NyAxNTkuNDcsMTY5LjI2IiBmaWxsPSIjNUIzM0MyIiBzdHJva2U9IiM1QjMzQzIiIHN0cm9rZS13aWR0aD0iNC44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSIxMjEuNjEsMTMxLjQxIDE1OS40NywxMzEuNDEgMTU5LjQ3LDE2OS4yNiAxMjEuNjEsMTY5LjI2IiBmaWxsPSIjODY1N0VFIiBzdHJva2U9IiM4NjU3RUUiIHN0cm9rZS13aWR0aD0iNC44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+" />
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+<style>
+  :root {
+    --paper: #ffffff;
+    --tint: #f7f6f3;
+    --screen-bg: #111113;
+    --ink: #0c0c0e;
+    --ink-2: #27272a;
+    --muted: #52525b;
+    --faint: #71717a;
+    --rule: #d4d4d8;
+    --rule-soft: #e4e4e7;
+    --rule-strong: #0c0c0e;
+    --brass: #8a6a2f;
+    --sage: #2e5a44;
+    --sans: "Segoe UI Variable Text", "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+    --display: "Segoe UI Variable Display", "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+    --mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--screen-bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 9.2px;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .toolbar {
+    width: 210mm;
+    margin: 14px auto 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #a1a1aa;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+  }
+  .toolbar button {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    color: #0c0c0e;
+    background: #f4f4f5;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+  .toolbar button:hover { background: #ffffff; }
+
+  .sheet {
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto 28px;
+    background: var(--paper);
+    padding: 8.5mm 13mm 7.5mm;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+
+  /* Masthead */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 7px;
+    border-bottom: 1.5px solid var(--rule-strong);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-name {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .brand-name span {
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 1px;
+  }
+  .doc-meta {
+    font-family: var(--mono);
+    font-size: 7.4px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 0.72fr);
+    gap: 24px;
+    padding: 9px 0 9px;
+    align-items: end;
+  }
+  .masthead h1 {
+    font-family: var(--display);
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.032em;
+    color: var(--ink);
+  }
+  .masthead h1 span {
+    display: block;
+    font-weight: 300;
+    color: var(--faint);
+  }
+  .lead {
+    margin-top: 9px;
+    font-size: 9.6px;
+    line-height: 1.46;
+    color: var(--muted);
+    max-width: 112mm;
+  }
+
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8px;
+  }
+  .meta-table tr { border-top: 1px solid var(--rule-soft); }
+  .meta-table tr:last-child { border-bottom: 1px solid var(--rule-soft); }
+  .meta-table td {
+    padding: 3.4px 0;
+    vertical-align: baseline;
+  }
+  .meta-table td:first-child {
+    font-family: var(--mono);
+    font-size: 7.1px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+    width: 34%;
+  }
+  .meta-table td:last-child {
+    text-align: right;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  /* Metric strip: hairlines only, zero boxes */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 10px;
+  }
+  .metric {
+    padding: 8px 10px 7px;
+    border-right: 1px solid var(--rule-soft);
+  }
+  .metric:first-child { padding-left: 0; }
+  .metric:last-child { border-right: none; padding-right: 0; }
+  .metric-val {
+    font-family: var(--display);
+    font-size: 23px;
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-val small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--faint);
+    letter-spacing: 0;
+  }
+  .metric-lbl {
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .metric-sub {
+    margin-top: 1.5px;
+    font-size: 7.7px;
+    color: var(--faint);
+  }
+
+  /* Content grids */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .eq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 9px;
+    align-items: start;
+  }
+  .deal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 7px;
+  }
+  .main-grid > *, .eq-grid > *, .deal-grid > * { min-width: 0; }
+
+  /* Editorial section header */
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    border-top: 1px solid var(--rule-strong);
+    margin-bottom: 4px;
+  }
+  .sec-title {
+    font-family: var(--mono);
+    font-size: 7.4px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .sec-num {
+    color: var(--brass);
+    margin-right: 6px;
+  }
+  .sec-tag {
+    font-family: var(--mono);
+    font-size: 6.8px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .sec-gap { margin-top: 9px; }
+
+  /* Booktabs academic/financial tables */
+  table.bt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.2px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.bt thead th {
+    font-family: var(--mono);
+    font-size: 6.7px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--faint);
+    text-align: left;
+    padding: 3px 4px 4.5px;
+    border-bottom: 1px solid var(--ink-2);
+    white-space: nowrap;
+  }
+  table.bt tbody td {
+    padding: 2.9px 3px;
+    border-bottom: 1px solid var(--rule-soft);
+    color: var(--ink-2);
+    vertical-align: baseline;
+  }
+  table.bt tbody tr:last-child td {
+    border-bottom: 1px solid var(--rule);
+  }
+  table.bt th:first-child, table.bt td:first-child { padding-left: 0; }
+  table.bt th:last-child, table.bt td:last-child { padding-right: 0; }
+  table.bt th.num, table.bt td.num { text-align: right; white-space: nowrap; }
+  table.bt tr.emph td { color: var(--ink); font-weight: 600; }
+  table.bt tr.sub td:first-child { padding-left: 10px; color: var(--muted); }
+  .audit-ok {
+    font-family: var(--mono);
+    font-size: 7.4px;
+    color: var(--sage);
+    font-weight: 600;
+  }
+  .audit-dim {
+    font-family: var(--mono);
+    font-size: 7.4px;
+    color: var(--faint);
+  }
+  .delta {
+    font-weight: 400;
+    color: var(--faint);
+    font-size: 7.4px;
+  }
+
+  /* Subtle hairline fill bar */
+  .bar-cell { display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; }
+  .bar-track {
+    width: 24px;
+    height: 2px;
+    background: var(--rule-soft);
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .bar-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: var(--ink);
+  }
+
+  .caption {
+    margin-top: 5px;
+    font-size: 7.3px;
+    line-height: 1.38;
+    color: var(--faint);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    color: var(--ink-2);
+  }
+
+  /* ROI tinted band (open top/bottom rules, zero rounded border box) */
+  .roi-band {
+    background: var(--tint);
+    padding: 8px 10px 7px;
+    margin-top: 2px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .roi-intro {
+    font-size: 7.6px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    line-height: 1.35;
+  }
+
+  /* Spec hanging-label list */
+  .spec-list {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.85px;
+    line-height: 1.38;
+  }
+  .spec-list td {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+  }
+  .spec-list tr:last-child td { border-bottom: 1px solid var(--rule); }
+  .spec-list td.k {
+    width: 52px;
+    font-family: var(--mono);
+    font-size: 6.9px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--faint);
+    padding-top: 4.8px;
+    padding-right: 8px;
+    white-space: nowrap;
+  }
+  .spec-list td.v { color: var(--ink-2); }
+
+  /* Wireframe architecture figure */
+  .arch-frame {
+    background: var(--tint);
+    border-bottom: 1px solid var(--rule);
+    padding: 9px 10px 7px;
+    margin-top: 2px;
+  }
+  .arch-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Transaction columns - open typographic structure */
+  .deals-section { margin-top: 14px; margin-bottom: 14px; }
+  .deal {
+    border-top: 1px solid var(--rule);
+    padding-top: 8px;
+  }
+  .deal.primary {
+    border-top: 2px solid var(--ink);
+  }
+  .deal-kicker {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 6.8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 3px;
+  }
+  .deal.primary .deal-kicker span.rec {
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .deal h3 {
+    font-family: var(--display);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .deal p {
+    font-size: 7.8px;
+    color: var(--muted);
+    line-height: 1.38;
+    margin-bottom: 5px;
+  }
+  .deal ul {
+    list-style: none;
+    font-size: 7.7px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+  .deal ul li {
+    padding-left: 9px;
+    position: relative;
+  }
+  .deal ul li::before {
+    content: "-";
+    position: absolute;
+    left: 0;
+    color: var(--faint);
+    font-size: 7px;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: auto;
+    padding-top: 7px;
+    border-top: 1px solid var(--rule-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--mono);
+    font-size: 6.9px;
+    letter-spacing: 0.04em;
+    color: var(--faint);
+  }
+  footer strong {
+    color: var(--ink);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { background: #ffffff; }
+    .toolbar { display: none !important; }
+    .sheet { margin: 0; box-shadow: none; width: 210mm; height: 297mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span>VEGA 3D &middot; A4 PRINT SHEET &middot; 210&times;297 MM &middot; OFFLINE</span>
+  <button type="button" onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<article class="sheet">
+  <div class="topbar">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#0A0A0A"/><rect x="37.00" y="37.00" width="70.95" height="56.27" rx="2.4" fill="#FFFFFF"/><rect x="37.00" y="101.83" width="70.95" height="61.17" rx="2.4" fill="#FFFFFF"/><rect x="116.51" y="37.00" width="46.49" height="34.25" rx="2.4" fill="#FFFFFF"/><rect x="116.51" y="79.82" width="46.49" height="28.14" rx="2.4" fill="#FFFFFF"/><polygon points="118.91,127.48 152.04,127.48 160.60,118.91 127.48,118.91" fill="#B8A1F3" stroke="#B8A1F3" stroke-width="4.8" stroke-linejoin="round"/><polygon points="152.04,127.48 160.60,118.91 160.60,152.04 152.04,160.60" fill="#5B33C2" stroke="#5B33C2" stroke-width="4.8" stroke-linejoin="round"/><polygon points="118.91,127.48 152.04,127.48 152.04,160.60 118.91,160.60" fill="#8657EE" stroke="#8657EE" stroke-width="4.8" stroke-linejoin="round"/></svg>
+      <span class="brand-name">Vega <span>3D</span></span>
+    </div>
+    <div class="doc-meta">OEM Licensing &amp; IP Acquisition Brief &nbsp;&middot;&nbsp; Release 13.2 &nbsp;&middot;&nbsp; Dec 2026</div>
+  </div>
+
+  <header class="masthead">
+    <div>
+      <h1>
+        Sub-second 3D load core.
+        <span>Online to fleet and container.</span>
+      </h1>
+      <p class="lead">
+        Production C++20 optimization suite for container packing, multi-palletization, hybrid loose cargo, and multi-stop static axle compliance. Runs on-premise with zero GPU, zero PyTorch, and mandatory independent physical auditing on every plan.
+      </p>
+    </div>
+    <table class="meta-table" aria-label="Technical specifications">
+      <tr><td>Core</td><td>C++20 AVX2/FMA</td></tr>
+      <tr><td>Wrapper</td><td>Pure stdlib Python</td></tr>
+      <tr><td>Binaries</td><td>Win x64 .dll &middot; Linux .so</td></tr>
+      <tr><td>Runtime</td><td>No GPU &middot; No PyTorch</td></tr>
+      <tr><td>Licenses</td><td>0 copyleft / 3rd-party</td></tr>
+    </table>
+  </header>
+
+  <section class="metrics" aria-label="Headline verified metrics">
+    <div class="metric">
+      <div class="metric-val">92.15<small>%</small></div>
+      <div class="metric-lbl">BR1&ndash;BR15 &le; 0.3 s</div>
+      <div class="metric-sub">92.147% paired &middot; 284 ms avg</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">90.28<small>%</small></div>
+      <div class="metric-lbl">BR8&ndash;15 Hard (800)</div>
+      <div class="metric-sub">94.28% BR1&ndash;7 &middot; 92.42% @ 3.0 s</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">461<small> / 461</small></div>
+      <div class="metric-lbl">Fleet &amp; Mix Audit</div>
+      <div class="metric-sub">68t vs 97t (&minus;29.9%) &middot; Mix &minus;19.1% &euro;</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">2&ndash;5<small> ms</small></div>
+      <div class="metric-lbl">Eurotruck 2-Stage</div>
+      <div class="metric-sub">60/60 pass &middot; 5-axle multi-stop LIFO</div>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <div>
+      <div class="sec-head">
+        <span class="sec-title"><span class="sec-num">01</span>Offline CLP &middot; Bischoff&ndash;Ratcliff</span>
+        <span class="sec-tag">vega_offline_clp</span>
+      </div>
+      <table class="bt">
+        <thead>
+          <tr>
+            <th>Benchmark Slice</th>
+            <th class="num">Cap</th>
+            <th class="num">N</th>
+            <th class="num">Fill Rate</th>
+            <th class="num">Latency</th>
+            <th class="num">Audit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="emph">
+            <td>BR1&ndash;BR15 Paired <span class="delta">(+0.502 pp vs 0.5s)</span></td>
+            <td class="num">&le;0.3 s</td>
+            <td class="num">1,500</td>
+            <td class="num">92.147%</td>
+            <td class="num">284.3 ms</td>
+            <td class="num"><span class="audit-ok">1500/1500</span></td>
+          </tr>
+          <tr>
+            <td>BR1&ndash;BR15 Repeat</td>
+            <td class="num">&le;0.3 s</td>
+            <td class="num">1,500</td>
+            <td class="num">92.141%</td>
+            <td class="num">max 315.1 ms</td>
+            <td class="num"><span class="audit-ok">1500/1500</span></td>
+          </tr>
+          <tr class="sub">
+            <td>BR1&ndash;7 (weakly heterog.)</td>
+            <td class="num">&le;0.3 s</td>
+            <td class="num">700</td>
+            <td class="num">94.28%</td>
+            <td class="num">&le;0.3 s</td>
+            <td class="num"><span class="audit-ok">700/700</span></td>
+          </tr>
+          <tr class="sub">
+            <td>BR8&ndash;15 (strongly heterog.)</td>
+            <td class="num">&le;0.3 s</td>
+            <td class="num">800</td>
+            <td class="num">90.27&ndash;90.28%</td>
+            <td class="num">&le;0.3 s</td>
+            <td class="num"><span class="audit-ok">800/800</span></td>
+          </tr>
+          <tr class="emph">
+            <td>Batch Mode All-60</td>
+            <td class="num">3.0 s</td>
+            <td class="num">60</td>
+            <td class="num">92.418%</td>
+            <td class="num">3.0 s cap</td>
+            <td class="num"><span class="audit-ok">60/60</span></td>
+          </tr>
+          <tr class="sub">
+            <td>Batch BR8&ndash;15 subset</td>
+            <td class="num">3.0 s</td>
+            <td class="num">32</td>
+            <td class="num">90.339%</td>
+            <td class="num">3.0 s cap</td>
+            <td class="num"><span class="audit-ok">PASS</span></td>
+          </tr>
+          <tr>
+            <td>vs. BRKGA (C++20) / Greedy</td>
+            <td class="num">&le;0.5 s</td>
+            <td class="num">1,500</td>
+            <td class="num">80.31% / 74.87%</td>
+            <td class="num">504 / 1 ms</td>
+            <td class="num"><span class="delta">+11.84 / +17.28 pp</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="caption">
+        Strict 100% bottom support, per-axis <code>(r1, r2, r3)</code> rotation masks, embedded <code>int16</code> neural oracle (zero external weight files). Verified independently by <code>br_loader_and_auditor.py</code>.
+      </p>
+
+      <div class="sec-head sec-gap">
+        <span class="sec-title"><span class="sec-num">02</span>Fleet Planner vs. External Solvers</span>
+        <span class="sec-tag">zero-import audit</span>
+      </div>
+      <table class="bt">
+        <thead>
+          <tr>
+            <th>Engine &amp; Benchmark</th>
+            <th class="num">Verified Output</th>
+            <th class="num">Avg Time</th>
+            <th class="num">Audit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="emph">
+            <td>Vega C++20 &middot; 30 Non-Mod. Trips</td>
+            <td class="num">68t (&minus;29.9% vs Greedy)</td>
+            <td class="num">214.5 ms</td>
+            <td class="num"><span class="audit-ok">30/30</span></td>
+          </tr>
+          <tr class="sub">
+            <td>vs. Google OR-Tools CP-SAT</td>
+            <td class="num">20/30 solved (124&times; slower)</td>
+            <td class="num">26.7 s</td>
+            <td class="num"><span class="audit-dim">20/30</span></td>
+          </tr>
+          <tr class="sub">
+            <td>vs. Greedy Shelf Baseline</td>
+            <td class="num">97 trucks &middot; 17 axle fails</td>
+            <td class="num">215 ms</td>
+            <td class="num"><span class="audit-dim">13/30</span></td>
+          </tr>
+          <tr>
+            <td>Fleet &middot; Suite A / Suite B</td>
+            <td class="num">929p (40t) / 1,758p (66t)</td>
+            <td class="num">77 / 123 ms</td>
+            <td class="num"><span class="audit-ok">60/60</span></td>
+          </tr>
+          <tr class="emph">
+            <td>AUTO_FLEET_MIX &middot; 100 Orders</td>
+            <td class="num">&minus;19.1% &euro; (&minus;52.4% ADR)</td>
+            <td class="num">&lt;0.3 s</td>
+            <td class="num"><span class="audit-ok">100/100</span></td>
+          </tr>
+          <tr>
+            <td>Fleet &middot; 20-Truck + 250 Fuzz</td>
+            <td class="num">45 trucks + edge stress</td>
+            <td class="num">&lt; 1 s</td>
+            <td class="num"><span class="audit-ok">270/270</span></td>
+          </tr>
+          <tr>
+            <td>Eurotruck 2-Stage</td>
+            <td class="num">EUR &rarr; 13.6 m 5-axle LIFO</td>
+            <td class="num">2&ndash;5 ms</td>
+            <td class="num"><span class="audit-ok">60/60</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="caption">
+        Every solution is checked post-solve by <code>vega_fleet_audit.py</code> (active even under <code>python -O</code>): exact 2D rectangle-union support, CoM polygon, vertical force-DAG load cascade, rigid 90&deg; rotation, LIFO, and per-stop static axle balance.
+      </p>
+    </div>
+
+    <div>
+      <div class="sec-head">
+        <span class="sec-title"><span class="sec-num">03</span>Build vs. Buy Economics</span>
+        <span class="sec-tag">WMS / TMS / ERP vendors</span>
+      </div>
+      <div class="roi-band">
+        <p class="roi-intro">Why WMS/TMS vendors license or acquire Vega 3D Core instead of building from scratch or paying cloud API fees:</p>
+        <table class="bt" style="font-size:7.4px;">
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th class="num">Cost / Time</th>
+              <th class="num">Deployment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>In-House R&amp;D</td>
+              <td class="num">&euro;180k&ndash;280k &middot; 12&ndash;18m</td>
+              <td class="num">High axle risk</td>
+            </tr>
+            <tr>
+              <td>Cloud API</td>
+              <td class="num">&euro;18k&ndash;36k/yr</td>
+              <td class="num">Off-prem &middot; 200ms+</td>
+            </tr>
+            <tr class="emph">
+              <td>Vega 3D (B/C)</td>
+              <td class="num">One-time &middot; 1 day</td>
+              <td class="num"><span class="audit-ok">On-Prem &middot; &euro;0/call</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">
+        End-customer freight ROI: &minus;26.8% trucks vs. Greedy (71 vs. 97 trucks on 30 non-modular trips, 0 axle fines). Interactive client ROI calculator ships live in the 3D Web UI.
+      </p>
+
+      <div class="sec-head sec-gap">
+        <span class="sec-title"><span class="sec-num">04</span>Operational Scope</span>
+        <span class="sec-tag">constraints</span>
+      </div>
+      <table class="spec-list">
+        <tr>
+          <td class="k">Vehicles</td>
+          <td class="v">14 presets: EU 13.6 m, DE 40t, 44t, Mega, Reefer, 2-axle rigids (3.5&ndash;18t), ISO 20/40/HC/45 PW (11 EUR pinwheel in 20ft).</td>
+        </tr>
+        <tr>
+          <td class="k">Pallets</td>
+          <td class="v">6 presets (<code>EUR</code>, <code>EUR_HEAVY</code>, <code>IND</code>, <code>HALF_EUR</code>, <code>GMA</code>, <code>CP3</code>), custom overhang, mixed pools, <code>AUTO</code>, <code>NONE</code> loose.</td>
+        </tr>
+        <tr>
+          <td class="k">Hybrid</td>
+          <td class="v">Simultaneous palletized cargo, 2nd-tier stacking, auto-loose oversized beams, and 6-group segregation bitmasks (<code>FOOD</code>, <code>HAZMAT</code>, <code>CHEM</code>, <code>PHARMA</code>, <code>ODOR</code>, <code>CHILLED</code>).</td>
+        </tr>
+        <tr>
+          <td class="k">Axles</td>
+          <td class="v">Front/steer, drive traction, rear/tridem, GVW, and lateral CoG checked at departure and after every unloading stop.</td>
+        </tr>
+        <tr>
+          <td class="k">Interface</td>
+          <td class="v">ERP/WMS CSV import (<code>,</code> / <code>;</code>, BOM), printable HTML/SVG blueprints, 3D step playback, OpenAPI 3.0.3 &amp; offline <code>/docs</code>.</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="eq-grid">
+    <div>
+      <div class="sec-head">
+        <span class="sec-title"><span class="sec-num">05</span>System Architecture</span>
+        <span class="sec-tag">air-gapped &lt; 150 MB</span>
+      </div>
+      <div class="arch-frame">
+        <svg class="arch-svg" viewBox="0 0 380 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vega 3D Architecture Diagram">
+          <!-- Layer 1 -->
+          <rect x="1" y="2" width="378" height="21" fill="#ffffff" stroke="#0c0c0e" stroke-width="0.9"/>
+          <text x="10" y="15.2" fill="#0c0c0e" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="7.6" font-weight="600">WMS / ERP / SAP / Interactive 3D Web UI</text>
+          <text x="370" y="15.2" text-anchor="end" fill="#71717a" font-family="Consolas, monospace" font-size="6.5">JSON &middot; CSV &middot; SVG/HTML</text>
+
+          <line x1="190" y1="23" x2="190" y2="33" stroke="#71717a" stroke-width="0.8"/>
+          <polygon points="187.8,30.5 192.2,30.5 190,33.5" fill="#71717a"/>
+
+          <!-- Layer 2 -->
+          <rect x="1" y="34" width="378" height="21" fill="#ffffff" stroke="#52525b" stroke-width="0.8"/>
+          <text x="10" y="47.2" fill="#0c0c0e" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="7.5" font-weight="500">vega_web_server.py - Pure Python stdlib HTTP</text>
+          <text x="370" y="47.2" text-anchor="end" fill="#71717a" font-family="Consolas, monospace" font-size="6.4">X-Vega-Key &middot; Semaphore</text>
+
+          <!-- Vertical branches -->
+          <line x1="62" y1="55" x2="62" y2="66" stroke="#71717a" stroke-width="0.8"/>
+          <line x1="190" y1="55" x2="190" y2="66" stroke="#71717a" stroke-width="0.8"/>
+          <line x1="318" y1="55" x2="318" y2="66" stroke="#71717a" stroke-width="0.8"/>
+          <text x="190" y="63" text-anchor="middle" fill="#8a6a2f" font-family="Consolas, monospace" font-size="5.6" letter-spacing="0.06em">EXTERN &quot;C&quot; ABI &middot; THREAD_LOCAL</text>
+
+          <!-- Layer 3: Native Engines -->
+          <rect x="1" y="67" width="121" height="26" fill="#0c0c0e"/>
+          <text x="61.5" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_fleet_planner</text>
+          <text x="61.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">5T portfolio &middot; 14 veh &middot; 6 pal</text>
+
+          <rect x="129.5" y="67" width="121" height="26" fill="#0c0c0e"/>
+          <text x="190" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_offline_clp</text>
+          <text x="190" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">int16 oracle &middot; 100% support</text>
+
+          <rect x="258" y="67" width="121" height="26" fill="#0c0c0e"/>
+          <text x="318.5" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_eurotruck_2stage</text>
+          <text x="318.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">EUR &rarr; 13.6 m &middot; 2&ndash;5 ms</text>
+
+          <!-- Layer 4: Auditors -->
+          <line x1="62" y1="93" x2="62" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>
+          <line x1="190" y1="93" x2="190" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>
+          <line x1="318" y1="93" x2="318" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>
+          <rect x="1" y="100" width="378" height="17" fill="#ffffff" stroke="#a1a1aa" stroke-width="0.75" stroke-dasharray="3,2"/>
+          <text x="190" y="111.2" text-anchor="middle" fill="#27272a" font-family="Consolas, monospace" font-size="6.5">Independent Zero-Import Physical Auditors (geometry &middot; DAG load &middot; LIFO &middot; per-stop axles)</text>
+        </svg>
+      </div>
+      <p class="caption">
+        Static <code>libstdc++</code> / <code>libgcc</code> with ELF symbol isolation (<code>--exclude-libs,ALL -Bsymbolic</code>). Linux dynamic deps limited to <code>libc.so.6</code>, <code>libm.so.6</code>, and <code>ld-linux</code> (max <code>GLIBC_2.36</code>, no OpenMP). C ABI callable from Python, C#, Java, Go, Rust, or C++.
+      </p>
+    </div>
+
+    <div>
+      <div class="sec-head">
+        <span class="sec-title"><span class="sec-num">06</span>Online K=1 Neural Reference</span>
+        <span class="sec-tag">optional &middot; decoupled</span>
+      </div>
+      <table class="bt">
+        <thead>
+          <tr>
+            <th>Method (10&sup3;, &ge;70% + CoM)</th>
+            <th class="num">Macro</th>
+            <th class="num">Avg Time</th>
+            <th class="num">Audit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="emph">
+            <td>Vega 3D v13 (3D-XRay)</td>
+            <td class="num">77.66%</td>
+            <td class="num">133.85 ms</td>
+            <td class="num"><span class="audit-ok">400/400</span></td>
+          </tr>
+          <tr>
+            <td>Vega 3D v11 Fast</td>
+            <td class="num">77.13%</td>
+            <td class="num">67.68 ms</td>
+            <td class="num"><span class="audit-ok">400/400</span></td>
+          </tr>
+          <tr>
+            <td>AR2L (K=5, NeurIPS 2023)</td>
+            <td class="num">75.82%</td>
+            <td class="num">189.1 ms</td>
+            <td class="num"><span class="audit-dim">46/400</span></td>
+          </tr>
+          <tr>
+            <td>PCT (K=1, ICLR 2022)</td>
+            <td class="num">75.56%</td>
+            <td class="num">188.1 ms</td>
+            <td class="num"><span class="audit-dim">46/400</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="caption">
+        Reference metrics from <code>results.json</code>. The online neural stack is strictly separate from the Zero-Torch C++20 production core and is not required to run Fleet Planner, Offline CLP, or Eurotruck 2-Stage. Training pipeline and weights can be transferred alongside full IP acquisition upon request.
+      </p>
+    </div>
+  </section>
+
+  <section class="deals-section">
+    <div class="sec-head">
+      <span class="sec-title"><span class="sec-num">07</span>Transaction Structures</span>
+      <span class="sec-tag">deliverables</span>
+    </div>
+    <div class="deal-grid">
+      <div class="deal">
+        <div class="deal-kicker"><span>Option A &middot; Free Validation</span></div>
+        <h3>Free 24h CSV Shadow Audit &amp; Pilot</h3>
+        <p>Zero-risk validation on 20&ndash;50 real WMS/TMS orders using binary-only <code>VEGA_EVAL_DEMO.zip</code>.</p>
+        <ul>
+          <li>Stripped Win <code>.dll</code> and Linux <code>.so</code> binaries</li>
+          <li>1-click local UI, REST API &amp; Docker image</li>
+          <li>Zero C++ source exposure prior to signing</li>
+          <li>Side-by-side audit on customer CSV data</li>
+        </ul>
+      </div>
+      <div class="deal primary">
+        <div class="deal-kicker"><span>Option B &middot; Commercial</span><span class="rec">Recommended</span></div>
+        <h3>Commercial On-Premise / OEM License</h3>
+        <p>Perpetual right to embed, customize, and ship inside your WMS/TMS suite with zero per-call fees.</p>
+        <ul>
+          <li>Complete C++20 core &amp; Python SDK source</li>
+          <li>Unlimited on-prem / air-gapped deployments</li>
+          <li>Multi-stage Docker &amp; CI smoke suite</li>
+          <li>Direct engineering handover &amp; integration</li>
+        </ul>
+      </div>
+      <div class="deal">
+        <div class="deal-kicker"><span>Option C &middot; Exclusive Buyout</span></div>
+        <h3>Full IP Acquisition</h3>
+        <p>Exclusive ownership transfer via escrow with <code>VEGA_FULL_IP_RELEASE.zip</code> and deed of assignment.</p>
+        <ul>
+          <li>Exclusive title to C++20 solvers &amp; SDK</li>
+          <li>Clean-room license &amp; dependency audit</li>
+          <li>SHA-256 manifest &amp; reproducible builds</li>
+          <li>Optional online K=1 neural stack included</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><strong>VEGA 3D</strong> &nbsp;&middot;&nbsp; v13.2 &nbsp;&middot;&nbsp; Live Demo: <a href="https://vega3d-demo.azurewebsites.net" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">vega3d-demo.azurewebsites.net</a></span>
+    <span>IP Acquisition &amp; Licensing: <a href="mailto:oleksii.pometun@vegaload.eu" style="color:inherit;text-decoration:none;">oleksii.pometun@vegaload.eu</a> &nbsp;&middot;&nbsp; <a href="https://www.linkedin.com/in/oleksii-pometun" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">linkedin.com/in/oleksii-pometun</a></span>
+  </footer>
+</article>
+
+</body>
+</html>
