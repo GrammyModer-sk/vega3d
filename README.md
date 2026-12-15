@@ -61,17 +61,17 @@ Strict **100% bottom support**, per-axis `(r1, r2, r3)` orientation masks, paire
 
 ---
 
-### 3. Optional Decoupled Online K=1 Neural Reference (`[1500:1600]` Blind Slice)
-Pure CPU C++20 AVX2 stack (1.07 MB total, zero GPU, zero PyTorch), bounded analytically by residual-air capacity $\hat{V}(S) = F_{\mathrm{cur}}(S) + \mathrm{TopAir}(S)\cdot\sigma(z_\theta(S))$:
+### 3. Optional Decoupled Online K=1 Neural Reference (`[1500:1600]` Fixed Evaluation Slice)
+Pure CPU C++20 AVX2 stack (1.07 MB total, zero GPU, zero PyTorch), using 4-fold $C_4$ rotational averaging ($0^\circ, 90^\circ, 180^\circ, 270^\circ$) and bounded analytically by residual-air capacity $\hat{V}(S) = F_{\mathrm{cur}}(S) + \mathrm{TopAir}(S)\cdot\sigma(z_\theta(S))$:
 
-| Method (400 blind episodes, $10\times 10\times 10$) | Setting 1 Macro | `cut_1` | Setting 3 (100% Sup.) | Avg ms | Strict S1 Audit |
+| Method (`[1500:1600]`, $10\times 10\times 10$) | S1 Zhao-300 | S1 All-400 | S3 All-400 (100% Sup.) | Avg ms | Strict S1 Check |
 | :--- | ---: | ---: | ---: | ---: | :---: |
-| **Vega 3D v13 (Photon + Pulsar, 0 GPU)** | **77.66%** | **80.62%** | 71.20% | 133.9 ms | **400 / 400** ($p = 1.2\times 10^{-5}$) |
-| **Vega 3D v11 Fast (0 GPU)** | 77.13% | 80.07% | **71.66%** | **67.7 ms** | **400 / 400** ($p = 8.8\times 10^{-4}$) |
-| AR2L (NeurIPS 2023, K=5, PyTorch CPU) | 75.82% | 76.03% | — | 189.1 ms | 46 / 400 (relaxed) |
-| PCT (ICLR 2022, K=1, PyTorch CPU) | 75.56% | 75.85% | 56.11% | 188.1 ms | 46 / 400 (relaxed) |
+| **Vega 3D v13 (Photon + Pulsar, 0 GPU)** | **77.66%** | **77.23%** | **69.74%** | 133.9 ms | **400 / 400** |
+| **Vega 3D v11 Fast (0 GPU)** | 77.13% | 76.12% | 68.47% | **67.7 ms** | **400 / 400** |
+| AR2L (NeurIPS 2023, K=5, PyTorch CPU) | 75.82% | 75.98% | — | 189.1 ms | 46 / 400 (9/21/12/4) |
+| PCT (ICLR 2022, K=1, PyTorch CPU) | 75.56% | 75.76% | 54.12% | 188.1 ms | 46 / 400 (4/23/18/1) |
 
-*(In 6-orientation mode, Vega v13 achieves **83.50%** in 87 ms.)*
+*(Paired Wilcoxon for Vega v13 vs. PCT: Zhao-300 +2.10 pp $p = 1.22\times 10^{-5}$, All-400 +1.47 pp $p = 2.40\times 10^{-4}$; vs. AR2L: Zhao-300 +1.84 pp $p = 1.51\times 10^{-4}$, All-400 +1.25 pp $p = 1.46\times 10^{-3}$. In 6-orientation mode, Vega v13 achieves **83.50%** in 87.2 ms.)*
 
 ---
 
