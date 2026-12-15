@@ -53,7 +53,7 @@ Strict **100% bottom support**, per-axis `(r1, r2, r3)` orientation masks, paire
 | *vs. WMS Greedy Shelf* | 30 | 97 trucks · 17 axle-limit violations | 215.0 ms | 13 / 30 |
 | `csv_20` (`benchmark_20_trucks`) | 20 | **45 trucks** · 1,083 pallets | 225.6 ms | **20 / 20** |
 | `Suite A + Suite B` (multi-stop) | 60 | **106 trucks** · 2,687 pallets | **100.2 ms** | **60 / 60** |
-| `fuzz250` + Loose `NONE` 33-crate | 251 | 290t + **1t (63.39% fill, Drive 9.46t ≤ 11.5t)** | **9.3 / 0.2 ms** | **251 / 251** |
+| `fuzz250` + Loose `NONE` 33-crate | 251 | 290t + **1t (63.39% fill, 11×3 + 400 mm shift, Drive 10.95t ≤ 11.5t)** | **9.3 / 0.2 ms** | **251 / 251** |
 | **`AUTO_FLEET_MIX` (Heterogeneous)** | **100** | **€345,260 vs. €426,800 (−19.1% EUR · −52.4% ADR+FOOD)** | **< 0.3 s** | **100 / 100** |
 | `vega_eurotruck_2stage` | 60 | EUR pallets → 13.6 m 5-axle LIFO | **2–5 ms** | **60 / 60** |
 
