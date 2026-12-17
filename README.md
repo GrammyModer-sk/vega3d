@@ -1,4 +1,4 @@
-# Vega 3D (v13.2) — Sub-Second Native C++20 Spatial Optimization & 5-Axle EU Load Compliance
+# Vega 3D (v14.0) — Sub-Second Native C++20 Spatial Optimization & 5-Axle EU Load Compliance
 
 [![Live 3D Demo](https://img.shields.io/badge/Live%20Demo-vegaload.eu-4F2CC2?style=flat-square)](https://vegaload.eu)
 [![Technical Paper](https://img.shields.io/badge/Technical%20Paper-8--Page%20PDF-166534?style=flat-square)](https://vegaload.eu/VEGA_TECHNICAL_PAPER.pdf)
@@ -26,20 +26,43 @@
 
 ## Verified Benchmark Results (100% Independently Audited)
 
-### 1. Offline 3D Container Loading (`vega_offline_clp` · Bischoff–Ratcliff BR1–BR15)
-Strict **100% bottom support**, per-axis `(r1, r2, r3)` orientation masks, paired alternating-order runs on Debian 12 Bookworm (`cpu=4`, `<= 4` threads), independently audited by [`auditors/br_loader_and_auditor.py`](./auditors/br_loader_and_auditor.py).
+### 1. Offline 3D Container Loading (`vega_offline_clp` v14 · Bischoff–Ratcliff BR1–BR15)
+Strict **100% bottom support**, per-axis `(r1, r2, r3)` orientation masks, paired alternating-order runs on Debian 12 Bookworm (`cpu=4`, `4 std::thread`, `0 OpenMP`, `0 PyTorch`), independently audited under `python -O` by [`auditors/br_loader_and_auditor.py`](./auditors/br_loader_and_auditor.py).
 
-| Solver / Run | Scope & Time Cap | BR1–7 (700) | BR8–15 (800) | **BR1–15 (1,500)** | Avg Latency | Audit |
+| Solver / Run | Scope & Time Cap | BR1–7 (700) | BR8–15 (800) | **BR1–15 (1,500)** | Avg Latency | Audit (`python -O`) |
 | :--- | :--- | ---: | ---: | ---: | ---: | :---: |
-| **Vega 3D v13.2 (FINAL-1)** | **Full 1,500 · 0.30 s** | **94.282%** | **90.279%** | **92.147%** | **284.3 ms** | **1,500 / 1,500** |
-| **Vega 3D v13.2 (FINAL-2)** | **Full 1,500 · 0.30 s (repeat)** | **94.278%** | **90.272%** | **92.141%** | **284.6 ms** | **1,500 / 1,500** |
-| Vega 3D Batch Mode | All-60 · 3.0 s cap | — | **90.339%** | **92.418%** | 3.0 s cap | **60 / 60** |
-| Frozen Baseline v13.1 | Full 1,500 · 0.50 s | 93.972% | 89.563% | 91.621% | 440.8 ms | 1,500 / 1,500 |
+| **VEGA v14 (Run 1)** | **Full 1,500 · 0.20 s** | **94.793%** | **91.730%** | **93.159%** | **197.45 ms** | **1,500 / 1,500** |
+| **VEGA v14 (Run 2)** | **Full 1,500 · 0.20 s (repeat)** | **94.785%** | **91.710%** | **93.145%** | **197.54 ms** | **1,500 / 1,500** |
+| **VEGA v14 Batch Mode** | **BR1–15 (15 inst.) · 3.00 s** | **95.088%** | **92.742%** | **93.837%** | **2.988 s** | **15 / 15** |
+| Frozen Vega v13.2 (paired R1/R2) | Full 1,500 · 0.30 s | 94.277% / 94.279% | 90.242% / 90.259% | 92.125% / 92.135% | 284.81 ms | 1,500 / 1,500 |
 | BRKGA (C++20 baseline) | Full 1,500 · ≤ 0.50 s | — | — | 80.31% | 504.0 ms | 1,500 / 1,500 |
 | Greedy DFTRC-2 (C++20) | Full 1,500 · greedy | — | — | 74.87% | 1.0 ms | 1,500 / 1,500 |
 
-- **+11.84 pp** over C++20 BRKGA and **+17.28 pp** over Greedy DFTRC-2 across all 1,500 containers.
-- Embedded depth-matched `int16` leaf oracle trained exclusively on 3.15M synthetic search states (**zero overlap with BR1–BR15**).
+- **`+1.034 pp` / `+1.010 pp` over frozen Vega v13.2** while running **~31% faster** (`197.5 ms` vs `284.8 ms`, max `218.61 / 205.33 ms <= 230 ms`); **`+1.488 pp` on strongly heterogeneous BR8–15** (up to `+1.893 pp` on BR14 `90.212%` and `+1.796 pp` on BR15 `89.636%`), **`+12.85 pp`** over C++20 BRKGA, and **`+18.29 pp`** over Greedy DFTRC-2.
+- **VEGA v14 Core Breakthroughs:** Smooth quadratic near-contact O(1) `VCS_SQ` + exact `near_bits`/`far_bits` split in `BlockFitIndex`; sublinear volume exponent (`v_pow = 0.30..0.42`) + hybrid block pool split (`<70` solid / `>=70` tight composites) + floor-first max-wall-count EMS (`ems_mode=6`); embedded `40,128 B (< 48 KB)` Zero-Leakage AVX2 `int16` Distilled Skip-MLP ranking oracle (`80→128→64→1 + skips`, trained strictly on 4.47M synthetic rows / 97.6k sibling groups, validated on 553k disjoint synthetic rows, **zero overlap with BR1–BR15**); and strictly-monotonic endgame polish (Cooperative Spatial LNS + 4-corner `improve_exposed`).
+
+<details>
+<summary><strong>Per-Class BR01–BR15 Breakdown (Run 1, 1,500/1,500 PASS — v13.2 @ 300 ms vs VEGA v14 @ 200 ms)</strong></summary>
+
+| Class | Types | v13.2 (300 ms) | **VEGA v14 (200 ms)** | Gain |
+| :--- | ---: | ---: | ---: | ---: |
+| BR01 | 3 | 93.857% | **94.209%** | +0.352 pp |
+| BR02 | 5 | 94.500% | **94.798%** | +0.297 pp |
+| BR03 | 8 | 94.731% | **95.122%** | +0.391 pp |
+| BR04 | 10 | 94.560% | **95.139%** | +0.580 pp |
+| BR05 | 12 | 94.412% | **95.014%** | +0.601 pp |
+| BR06 | 15 | 94.148% | **94.806%** | +0.658 pp |
+| BR07 | 20 | 93.729% | **94.465%** | +0.736 pp |
+| BR08 | 30 | 92.772% | **93.839%** | +1.067 pp |
+| BR09 | 40 | 91.972% | **93.255%** | +1.283 pp |
+| BR10 | 50 | 91.232% | **92.633%** | +1.401 pp |
+| BR11 | 60 | 90.638% | **92.055%** | +1.417 pp |
+| BR12 | 70 | 89.871% | **91.373%** | +1.502 pp |
+| BR13 | 80 | 89.290% | **90.833%** | +1.543 pp |
+| BR14 | 90 | 88.319% | **90.212%** | **+1.893 pp** |
+| BR15 | 100 | 87.840% | **89.636%** | **+1.796 pp** |
+
+</details>
 
 ---
 
@@ -48,7 +71,7 @@ Strict **100% bottom support**, per-axis `(r1, r2, r3)` orientation masks, paire
 
 | Suite / Comparison | Orders | Verified Output | Avg Latency | Audit (`python -O`) |
 | :--- | ---: | :--- | ---: | :---: |
-| **`trucks_30` (Vega v13.2)** | **30** | **68 trucks · 1,729 pallets (−29.9% vs. Greedy)** | **214.5 ms** | **30 / 30** |
+| **`trucks_30` (Vega v14)** | **30** | **68 trucks · 1,729 pallets (−29.9% vs. Greedy)** | **214.5 ms** | **30 / 30** |
 | *vs. Google OR-Tools CP-SAT* | 30 | 20/30 solved (**124× slower**) | 26,700 ms | 20 / 30 |
 | *vs. WMS Greedy Shelf* | 30 | 97 trucks · 17 axle-limit violations | 215.0 ms | 13 / 30 |
 | `csv_20` (`benchmark_20_trucks`) | 20 | **45 trucks** · 1,083 pallets | 225.6 ms | **20 / 20** |

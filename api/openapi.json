@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Vega 3D Enterprise Load Core API",
-    "version": "13.2.0",
+    "version": "14.0.0",
     "description": "Zero-Torch, pure-stdlib on-premise REST API wrapping statically linked C++20 3D load planning engines (Fleet Planner, Offline CLP, Eurotruck 2-Stage) with mandatory independent physical auditing and bounded semaphore concurrency (VEGA_MAX_CONCURRENT)."
   },
   "servers": [
@@ -52,7 +52,7 @@
           },
           "version": {
             "type": "string",
-            "example": "13.2.0"
+            "example": "14.0.0"
           },
           "zero_torch_mode": {
             "type": "boolean",
@@ -330,7 +330,7 @@
             "type": "number",
             "minimum": 0.05,
             "maximum": 10.0,
-            "default": 0.45
+            "default": 0.2
           },
           "seed": {
             "type": "integer",
