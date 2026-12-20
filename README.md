@@ -66,21 +66,25 @@ Strict **100% bottom support**, per-axis `(r1, r2, r3)` orientation masks, paire
 
 ---
 
-### 2. Multi-Stop 5-Axle Fleet Planner & `AUTO_FLEET_MIX` (`vega_fleet_planner`)
-5-thread C++20 two-stage palletization, 14 vehicle/ISO presets (including 11-EUR maritime pinwheel in 20ft), 6 pallet standards (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, `AUTO`, `NONE` multi-lane loose cargo with longitudinal axle-corridor shifting), 2nd-tier stacking, 6-group segregation (`FOOD`/`HAZMAT`/`CHEMICAL`/`ODOR`/`PHARMA`/`CHILLED`), rear-door LIFO, and exact 2-beam 5-axle EU statics checked after **every** unloading stop. Audited strictly under `python -O` via [`auditors/vega_fleet_audit.py`](./auditors/vega_fleet_audit.py).
+### 2. Multi-Stop 5-Axle Fleet Planner v14 & `AUTO_FLEET_MIX` (`vega_fleet_planner`)
+5-thread C++20 two-stage palletization, 14 vehicle/ISO presets (including 11-EUR maritime pinwheel in 20ft), 6 pallet standards (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, `AUTO`, `NONE` multi-lane loose cargo with longitudinal axle-corridor shifting), 2nd-tier stacking, 6-group segregation (`FOOD`/`HAZMAT`/`CHEMICAL`/`ODOR`/`PHARMA`/`CHILLED`), rear-door LIFO, and exact 2-beam 5-axle EU statics checked after **every** unloading stop. Audited strictly under `python -O` via unmodified [`auditors/vega_fleet_audit.py`](./auditors/vega_fleet_audit.py).
 
-| Suite / Comparison | Orders | Verified Output | Avg Latency | Audit (`python -O`) |
+**Paired v14 vs. frozen v13.2** (Debian 12 Bookworm 4-vCPU alternating runs; verified locally on Windows x64 in 2 sequential alternating runs; Track 1 uses strict 100% bottom support + `EUR`, Track 2 uses 120 synthetic multi-stop hybrid orders):
+
+| Suite / Comparison | Orders | Verified Output (v13.2 → v14) | v14 Avg Latency | Audit (`python -O`) |
 | :--- | ---: | :--- | ---: | :---: |
-| **`trucks_30` (Vega v14)** | **30** | **68 trucks · 1,729 pallets (−29.9% vs. Greedy)** | **214.5 ms** | **30 / 30** |
-| *vs. Google OR-Tools CP-SAT* | 30 | 20/30 solved (**124× slower**) | 26,700 ms | 20 / 30 |
-| *vs. WMS Greedy Shelf* | 30 | 97 trucks · 17 axle-limit violations | 215.0 ms | 13 / 30 |
-| `csv_20` (`benchmark_20_trucks`) | 20 | **45 trucks** · 1,083 pallets | 225.6 ms | **20 / 20** |
-| `Suite A + Suite B` (multi-stop) | 60 | **106 trucks** · 2,687 pallets | **100.2 ms** | **60 / 60** |
-| `fuzz250` + Loose `NONE` 33-crate | 251 | 290t + **1t (63.39% fill, 11×3 + 400 mm shift, Drive 10.95t ≤ 11.5t)** | **9.3 / 0.2 ms** | **251 / 251** |
-| **`AUTO_FLEET_MIX` (Heterogeneous)** | **100** | **€345,260 vs. €426,800 (−19.1% EUR · −52.4% ADR+FOOD)** | **< 0.3 s** | **100 / 100** |
-| `vega_eurotruck_2stage` | 60 | EUR pallets → 13.6 m 5-axle LIFO | **2–5 ms** | **60 / 60** |
+| **`Suite B` (heavy multi-stop, 100% EUR)** | **30** | **86 → 75 trucks (`−12.8%`) · 2,242 → 1,983 pallets (`−11.6%`)** *(Win: 76–77t)* | **55.1–56.3 ms** | **30 / 30** |
+| **`DE 40t` (Track 2 AUTO EUR/IND)** | **120** | **676 → 609–610 trucks (`−9.8%..−9.9%`) · −2.6% pallets** *(Win: 614t)* | **179.8–182.8 ms** | **120 / 120** |
+| **`ISO 40ft HC` (Track 2 AUTO EUR/IND)** | **120** | **801 → 724–725 trucks (`−9.5%..−9.6%`) · −1.9% pallets** *(Win: 730–734t)* | **183.1–186.3 ms** | **120 / 120** |
+| `Suite A` / `trucks_30` / `csv_20`* (100% EUR) | 30 / 30 / 20 | `52t` (`−2.3%` pal.) / `74t` / `49t` (`−20%..−36% ms` Linux; `1.3–2.1×` faster Win) | 39–72 ms | **80 / 80** |
+| *External ref on `trucks_30` (floor-only)* | 30 | OR-Tools CP-SAT: 20/30 solved (`26.7 s`) · Greedy Shelf: 97t (`17` axle fails) | 26.7 s / 215 ms | 20/30 · 13/30 |
+| `stress250` (new fixed seeds) + Loose `NONE` 33-crate | 251 | `442→438t` + **1t (`63.39%` fill, 11×3 + 400 mm shift, Drive 10,948 kg ≤ 11.5t)** | **3.1 / 0.4 ms** | **251 / 251** |
+| **`AUTO_FLEET_MIX` v14 (100 real+ADR orders)** | **100** | **`€376,300` · −7.17% vs. best homog. (`−23.6%` ADR) · −22.60% vs. fixed 40t (`−55.5%` ADR)** | **110–222 ms** | **100 / 100** |
+| **`AUTO_FLEET_MIX` v14 (120 Track 2 orders)** | **120** | **`€1,241,470` · −2.30% vs. best homog. (`€29,280` saved) · −11.6% vs. v13.2 mix** | **338–346 ms** | **120 / 120** |
+| `vega_eurotruck_2stage` | 60 | EUR pallets → 13.6 m 5-axle LIFO (`~2 ms` small 24-box / `133 ms` mean Suite A+B) | **~2 / 133 ms** | **60 / 60** |
 
-**Combined Physical Audit:** `461 / 461` Fleet + Mix orders PASS (`361/361` homogeneous + `100/100` heterogeneous) + `60/60` Eurotruck PASS + `13/13` unit tests PASS under `python -O`.
+*\*`csv_20` overlaps trips 1–20 of `trucks_30` and is reported separately without double-counting. `stress250` is a new reproducible fixed-seed suite (`814000..814249`); the historical v13.1/v13.2 `fuzz250` generator is absent. Track 2 uses synthetic orders and scenario tariffs; solvers are time-budgeted heuristics without a global optimality proof.*
+**Combined Physical Audit:** `601 / 601` homogeneous + `220 / 220` heterogeneous `AUTO_FLEET_MIX` (with independently audited homogeneous baselines) + `60 / 60` Eurotruck + `20 / 20` Fleet unit tests PASS under `python -O`.
 
 ---
 

@@ -521,14 +521,14 @@
       <div class="metric-sub">94.79% BR1&ndash;7 &middot; 93.84% @ 3.0 s</div>
     </div>
     <div class="metric">
-      <div class="metric-val">461<small> / 461</small></div>
-      <div class="metric-lbl">Fleet &amp; Mix Audit</div>
-      <div class="metric-sub">68t vs 97t (&minus;29.9%) &middot; Mix &minus;19.1% &euro;</div>
+      <div class="metric-val">&minus;12.8<small>%</small></div>
+      <div class="metric-lbl">Fleet v14 Heavy Suites</div>
+      <div class="metric-sub">Suite B / DE 40t / 40HC &middot; Mix &minus;7.2% vs hom.</div>
     </div>
     <div class="metric">
-      <div class="metric-val">2&ndash;5<small> ms</small></div>
+      <div class="metric-val">60<small> / 60</small></div>
       <div class="metric-lbl">Eurotruck 2-Stage</div>
-      <div class="metric-sub">60/60 pass &middot; 5-axle multi-stop LIFO</div>
+      <div class="metric-sub">~2 ms small &middot; 133 ms A+B &middot; 5-axle LIFO</div>
     </div>
   </section>
 
@@ -613,7 +613,7 @@
       </p>
 
       <div class="sec-head sec-gap">
-        <span class="sec-title"><span class="sec-num">02</span>Fleet Planner vs. External Solvers</span>
+        <span class="sec-title"><span class="sec-num">02</span>Fleet Planner v14 (Paired vs. v13.2 &amp; Mix)</span>
         <span class="sec-tag">zero-import audit</span>
       </div>
       <table class="bt">
@@ -627,45 +627,45 @@
         </thead>
         <tbody>
           <tr class="emph">
-            <td>Vega C++20 &middot; 30 Non-Mod. Trips</td>
-            <td class="num">68t (&minus;29.9% vs Greedy)</td>
-            <td class="num">214.5 ms</td>
+            <td>Suite B &middot; Heavy (100% EUR)</td>
+            <td class="num">86&rarr;75t (&minus;12.8%) &middot; &minus;11.6% pal.</td>
+            <td class="num">55.7 ms</td>
             <td class="num"><span class="audit-ok">30/30</span></td>
           </tr>
-          <tr class="sub">
-            <td>vs. Google OR-Tools CP-SAT</td>
-            <td class="num">20/30 solved (124&times; slower)</td>
-            <td class="num">26.7 s</td>
-            <td class="num"><span class="audit-dim">20/30</span></td>
-          </tr>
-          <tr class="sub">
-            <td>vs. Greedy Shelf Baseline</td>
-            <td class="num">97 trucks &middot; 17 axle fails</td>
-            <td class="num">215 ms</td>
-            <td class="num"><span class="audit-dim">13/30</span></td>
+          <tr class="emph">
+            <td>DE 40t / ISO 40ft HC (Track 2)</td>
+            <td class="num">&minus;9.9% / &minus;9.6% veh. vs v13.2</td>
+            <td class="num">181 / 185 ms</td>
+            <td class="num"><span class="audit-ok">240/240</span></td>
           </tr>
           <tr>
-            <td>Fleet &middot; Suite A / Suite B</td>
-            <td class="num">929p (40t) / 1,758p (66t)</td>
-            <td class="num">77 / 123 ms</td>
-            <td class="num"><span class="audit-ok">60/60</span></td>
+            <td>Suite A / trucks_30 / csv_20</td>
+            <td class="num">52 / 74 / 49t (&minus;28..36% ms)</td>
+            <td class="num">41&ndash;71 ms</td>
+            <td class="num"><span class="audit-ok">80/80</span></td>
+          </tr>
+          <tr class="sub">
+            <td>External ref (trucks_30 floor)</td>
+            <td class="num">OR-Tools 20/30 (26.7s) &middot; Greedy 97t (13/30)</td>
+            <td class="num">26.7 s / 215 ms</td>
+            <td class="num"><span class="audit-dim">ref</span></td>
           </tr>
           <tr class="emph">
             <td>AUTO_FLEET_MIX &middot; 100 Orders</td>
-            <td class="num">&minus;19.1% &euro; (&minus;52.4% ADR)</td>
-            <td class="num">&lt;0.3 s</td>
+            <td class="num">&minus;7.2% vs best hom. (&minus;22.6% vs 40t)</td>
+            <td class="num">110&ndash;222 ms</td>
             <td class="num"><span class="audit-ok">100/100</span></td>
           </tr>
           <tr>
-            <td>Fleet &middot; 20-Truck + 250 Fuzz</td>
-            <td class="num">45 trucks + edge stress</td>
-            <td class="num">&lt; 1 s</td>
-            <td class="num"><span class="audit-ok">270/270</span></td>
+            <td>Track 2 Mix (120) + stress250</td>
+            <td class="num">&minus;2.3% vs hom. (&minus;11.6% v13.2) + 438t</td>
+            <td class="num">342 / 3 ms</td>
+            <td class="num"><span class="audit-ok">370/370</span></td>
           </tr>
           <tr>
             <td>Eurotruck 2-Stage</td>
             <td class="num">EUR &rarr; 13.6 m 5-axle LIFO</td>
-            <td class="num">2&ndash;5 ms</td>
+            <td class="num">~2 / 133 ms</td>
             <td class="num"><span class="audit-ok">60/60</span></td>
           </tr>
         </tbody>
