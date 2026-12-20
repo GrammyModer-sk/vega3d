@@ -6,7 +6,7 @@ Vega computes 3D load plans under box orientation, bottom-support, stacking, car
 
 [Live demo](https://vegaload.eu) · [API docs](https://vegaload.eu/docs) · [Technical paper (PDF)](./docs/VEGA_TECHNICAL_PAPER.pdf) · [Executive brief](./docs/PITCH_ONEPAGER.html) · [Full benchmarks](./docs/BENCHMARKS.md)
 
-![Vega 3D web workbench showing a 20ft ISO container packed to 98.1% utilization with CoG overlay](./docs/vegaload-workbench.png)
+![Vega 3D web workbench showing a 20ft ISO container packed to 98.1% utilization with CoG overlay](./docs/vegaload-workbench.jpg)
 
 ## Try it
 
