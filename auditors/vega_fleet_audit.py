@@ -1,25 +1,16 @@
-"""Standalone zero-import independent physical auditor for Vega Fleet Planner.
+"""Check a Vega Fleet Planner solution without importing the solver.
 
-Re-derives every constraint strictly from absolute coordinates (mm), masses (kg),
-and bitmasks — active even when Python is invoked with `-O` (optimized mode):
-  1. Exact 1-to-1 unit inventory coverage (no missing, extra, or mismatched boxes).
-  2. Orientation legality under exact per-axis vertical flags (r1, r2, r3).
-  3. Pallet bounds (including optional overhang), deck support, mass <= max_gross_kg,
-     height <= max_height_mm, CoG within +/-cog_tol_x / +/-cog_tol_y, exact solver CoG parity.
-  4. Cargo segregation bitmasks: no forbidden pair on the same pallet or inside the same vehicle.
-  5. Exact 2D rectangle-union sweep-line support (>= min_box_support) + horizontal CoM-in-support
-     when min_box_support < 1.0, plus top-down vertical force-DAG capacity & fragility (0 kg) checks.
-  6. Second-tier pallet stacking: aligned footprint, matching rotation, roof coverage >= min_deck_support,
-     stop_upper <= stop_lower (when enforce_lifo), upper.mass <= lower.mass, combined <= max_stack_gross,
-     lower pallet height & upper pallet height <= second_tier_max_h_mm, lower force-DAG with upper mass.
-  7. Exact pairwise 3D AABB non-overlap across ALL flattened bodies (pallet decks, rotated/unrotated
-     palletized boxes via true 90-deg rigid quarter-turn, and loose cargo boxes) inside [0,L]x[0,W]x[0,H].
-  8. Strict vertical & rear-door (+X) LIFO across all bodies when enforce_lifo is enabled.
-  9. Multi-stage static balance/axle physics after EVERY unloading stop (removed_stop = 0, s1, ...):
-       * model 0 (AXLE_NONE):        ISO sea container payload, GVW, longitudinal & lateral CoG
-       * model 1 (AXLE_RIGID_2AXLE): 1-beam front & rear-drive axle limits + min traction share
-       * model 2 (AXLE_ARTIC_5AXLE): 2-beam kingpin/tridem + steer/drive limits + min traction share
-     Plus exact statics parity with solver JSON `axes` at removed_stop == 0.
+Coordinates are in millimetres and masses in kilograms. The audit checks
+inventory, orientations, pallet and vehicle bounds, stacking, support,
+load limits and cargo compatibility. When LIFO is enabled, later deliveries
+must leave the unloading path clear for earlier stops.
+
+Balance checks use the remaining cargo at departure and after each stop.
+The vehicle model determines whether to check the centre of gravity alone
+or also compute axle loads for a rigid truck or articulated trailer.
+The departure loads are compared with the solver's reported values.
+
+Checks remain active under python -O.
 """
 
 from __future__ import annotations
@@ -34,7 +25,7 @@ TOL = 1e-5
 
 
 class FleetAuditError(AssertionError):
-    """Raised when independent verification detects any geometric or physical violation."""
+    """A placement or load violates a fleet constraint."""
 
 
 def _check(cond: bool, msg: str) -> None:
@@ -61,7 +52,7 @@ def _legal_orientations(l: int, r1: int, w: int, r2: int, h: int, r3: int) -> se
 
 
 def rect_union_area(rects: Sequence[Tuple[int, int, int, int]]) -> int:
-    """Exact sweep-line 2D area of union of integer rectangles (x1, y1, x2, y2)."""
+    """Return the union area of rectangles given as (x1, y1, x2, y2)."""
     if not rects:
         return 0
     xs = sorted({x for x1, _, x2, _ in rects for x in (x1, x2)})
@@ -99,9 +90,9 @@ def audit_box_stack(
     enforce_vertical_lifo: bool = False,
     context: str = "stack",
 ) -> None:
-    """Verify exact sweep-line support & top-down area-share force cascade.
+    """Check support and distribute loads from top to bottom by contact area.
 
-    Each box tuple: (unit_id, type_id, x, y, z, dx, dy, dz).
+    Each box is a tuple of (unit_id, type_id, x, y, z, dx, dy, dz).
     """
     n = len(boxes)
     if n == 0:
@@ -301,7 +292,7 @@ def audit_fleet_solution(
     require_balance: bool = True,
     check_flattened_body_overlap: bool = True,
 ) -> Dict[str, Any]:
-    """Full zero-trust independent audit of a `vega_fleet_solve()` JSON solution."""
+    """Check a fleet solution against the supplied order, pallets and vehicle."""
     item_map = {int(it["id"]): it for it in items}
     pspec_map = {int(ps["id"]): ps for ps in pallets_specs}
     orients_map = {
@@ -447,9 +438,9 @@ def audit_fleet_solution(
         raw_ls = veh.get("loose", [])
         v_gb = 0
         v_fv = 0
-        # High-level bodies (whole pallets + loose boxes) for fast LIFO & pallet overlap check.
+        # Treat each loaded pallet as one unit for unloading and clearance checks.
         macro_bodies: List[Tuple[int, int, int, int, int, int, int, str]] = []
-        # Flattened individual bodies (decks + rotated/unrotated boxes + loose) for zero-trust overlap.
+        # Check individual decks and boxes in vehicle coordinates as well.
         flat_bodies: List[Tuple[int, int, int, int, int, int, str]] = []
         floor_pallets = 0
         parsed_loads: List[Tuple[int, int, int, int, int]] = []
@@ -581,7 +572,7 @@ def audit_fleet_solution(
                 context=f"Vehicle {vi} Loose",
             )
 
-        # Pairwise macro non-overlap + rear-door & vertical LIFO.
+        # Check for overlap and blocked access from the rear or above.
         for a, b in itertools.combinations(macro_bodies, 2):
             ox = min(a[3], b[3]) - max(a[0], b[0])
             oy = min(a[4], b[4]) - max(a[1], b[1])
@@ -598,7 +589,7 @@ def audit_fleet_solution(
                 elif b[5] == a[2]:
                     _check(a[6] <= b[6], f"Vehicle {vi}: vertical LIFO {a[7]} on {b[7]}")
 
-        # Zero-trust pairwise non-overlap of flattened absolute bodies (sweep-line on X for speed).
+        # Once the next body starts past this one on X, later bodies cannot overlap it.
         if check_flattened_body_overlap and len(flat_bodies) > 1:
             sorted_fb = sorted(flat_bodies, key=lambda r: r[0])
             for i in range(len(sorted_fb)):
@@ -610,7 +601,7 @@ def audit_fleet_solution(
                     if ay0 < by1 and by0 < ay1 and az0 < bz1 and bz0 < az1:
                         raise FleetAuditError(f"Vehicle {vi}: flattened 3D overlap between {albl} and {blbl}")
 
-        # Multi-stage axle/CoG audit across EVERY unloading stop (re-derived from flattened box masses!).
+        # Recompute the balance at departure and after each delivery.
         stops_here = sorted({b[6] for b in macro_bodies})
         stages: List[Dict[str, Any]] = []
         for rem in [0] + stops_here:
@@ -621,7 +612,7 @@ def audit_fleet_solution(
                 cp = computed_pallets[pid]
                 if cp["stop"] <= rem:
                     continue
-                # Re-derive directly from deck + individual rotated box positions!
+                # Include the deck's own mass and transform each box centre into vehicle coordinates.
                 if cp["tare"] > 0.0:
                     fx = cp["env_b"] if rot else cp["env_a"]
                     fy = cp["env_a"] if rot else cp["env_b"]

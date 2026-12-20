@@ -1,15 +1,12 @@
-"""Standalone Parser & Zero-Approximation Independent Auditor for Bischoff & Ratcliff (BR1-BR15).
+"""Read OR-Library container loading instances and check box placements.
 
-Parses official OR-Library thpack1..thpack7 (BR1-BR7, 700 instances) and Davies & Bischoff
-thpack8..thpack15 (BR8-BR15, 800 instances) = 1,500 canonical 3D-CLP benchmark instances.
+Files thpack1 through thpack7 contain the Bischoff and Ratcliff cases.
+Files thpack8 through thpack15 contain the Davies and Bischoff cases.
 
-Auditor checks (exact integer geometry, zero discretization error):
-  1. Bounds: 0 <= x, x+dx <= L; 0 <= y, y+dy <= W; 0 <= z, z+dz <= H.
-  2. Orientation legality: (dx, dy, dz) allowed by per-axis vertical flags (r1, r2, r3).
-  3. Inventory limit: used count of each box type <= available qty.
-  4. Pairwise 3D AABB non-overlap (O(N^2) exact integer check).
-  5. Full base support (100% of bottom face supported by floor z=0 or top faces at z'=z)
-     via exact sweep-line 2D rectangle union area (zero grid approximation!).
+The audit checks bounds, orientations, inventory limits and overlaps.
+With full support enabled, the union of contact rectangles must cover
+the base of each box above the floor. Run without -O or -OO because
+the placement checks use assert statements.
 """
 
 from __future__ import annotations
@@ -102,7 +99,7 @@ def load_br_class(k: int) -> List[BRInstance]:
 
 
 def _rect_union_area(rects: Sequence[Tuple[int, int, int, int]]) -> int:
-    """Exact 2D area of union of axis-aligned integer rectangles (x1, y1, x2, y2)."""
+    """Return the union area of rectangles given as (x1, y1, x2, y2)."""
     if not rects:
         return 0
     xs = sorted({r[0] for r in rects} | {r[2] for r in rects})
@@ -133,10 +130,10 @@ def independent_audit_br(
     placements: Sequence[Tuple[int, int, int, int, int, int, int]],
     full_support: bool = True,
 ) -> Dict[str, float]:
-    """Exact independent audit of a 3D-CLP solution.
+    """Check placements against a BR instance.
 
-    Each placement tuple: (x, y, z, dx, dy, dz, type_id) where type_id is 1-based BRBoxType.type_id.
-    Raises AssertionError on ANY violation.
+    Each placement is (x, y, z, dx, dy, dz, type_id) with a one-based type ID.
+    Raise AssertionError if a placement violates a constraint.
     """
     type_map: Dict[int, BRBoxType] = {bt.type_id: bt for bt in inst.box_types}
     orient_map: Dict[int, set] = {bt.type_id: set(bt.legal_orientations()) for bt in inst.box_types}
@@ -160,7 +157,7 @@ def independent_audit_br(
         )
         total_vol += dx * dy * dz
 
-    # Pairwise 3D AABB non-overlap
+    # Boxes may share a face, edge or corner.
     for i in range(n):
         x1, y1, z1, dx1, dy1, dz1, _ = placements[i]
         for j in range(i + 1, n):
@@ -174,7 +171,7 @@ def independent_audit_br(
                     f"3D overlap between box {i} {(x1,y1,z1,dx1,dy1,dz1)} and box {j} {(x2,y2,z2,dx2,dy2,dz2)}"
                 )
 
-    # Full 100% base support verification
+    # Only boxes whose top reaches the base plane can provide support.
     if full_support:
         by_top_z: Dict[int, List[Tuple[int, int, int, int]]] = {}
         for x, y, z, dx, dy, dz, _ in placements:
