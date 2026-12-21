@@ -69,6 +69,15 @@ This repository publishes the standalone Python validators used in testing. Both
 - [`auditors/vega_fleet_audit.py`](./auditors/vega_fleet_audit.py) — checks inventory counts, orientations, pallet and vehicle bounds, 2D sweep-line support area, center-of-mass support, vertical load transfer, rigid 90° pallet rotation, second-tier stacking, cargo compatibility, rear-door LIFO, and per-stop 2-beam 5-axle static equilibrium. Uses explicit checks that remain active under `python -O`.
 - [`auditors/br_loader_and_auditor.py`](./auditors/br_loader_and_auditor.py) — checks bounds, `(r1, r2, r3)` orientations, inventory limits, pairwise 3D non-overlap, and 100% bottom-face support on OR-Library `thpack1..15`. Run with standard `python` (without `-O` or `-OO`) because bounds, orientation, and inventory checks use `assert` statements.
 
+## Engineering Decisions
+
+- **No OpenMP or ML runtime dependencies:** Early multi-threaded builds using external thread pools caused contention under a concurrent HTTP server and added runtime dependencies (`libgomp`, PyTorch/ONNX). Production solvers use stack-scoped `std::thread` workers (4 default threads) and `thread_local` scratch buffers instead.
+- **40 KB `int16` ranking model over external neural nets:** Under a 0.20 s budget, external inference overhead and cache misses cost more search depth than the scoring gain returned. Compiling a quantized `int16` Skip-MLP directly into the AVX2 binary keeps weights inside L1/L2 cache and lifts BR8–BR15 with no external model files.
+- **Rejecting tail-latency regressions over marginal mean gains:** Several experimental search extensions added ~0.02 pp on average while pushing worst-case latency past 300 ms, and separate high-core-count lab configurations required dedicated 64-vCPU servers rather than commodity hardware. Both were kept out of the production binary in favor of predictable ~200 ms behavior on standard 4-vCPU machines.
+- **Unaligned 128-bit vector width on Windows x64:** Windows x64 guarantees 16-byte stack alignment (not 32-byte), so unguarded `vmovdqa %ymm` spills can fault. Windows `.dll` builds enforce `-mprefer-vector-width=128 -Wa,-muse-unaligned-vector-move` and are verified to 0 aligned-YMM memory instructions via `objdump`.
+- **Per-stop statics instead of departure-only checks:** Unloading from the rear shifts the remaining center of mass forward toward the kingpin, which can overload the tractor drive axle on stop 2 even when departure loads are legal. Fleet Planner therefore evaluates the 2-beam 5-axle model after every unloading stop.
+- **Explicit verifier exceptions and honest benchmark scope:** `vega_fleet_audit.py` raises explicit exceptions rather than `assert` so checks stay active under `python -O`, while `br_loader_and_auditor.py` is run under standard `python`. Although the embedded 40 KB ranking model was trained strictly on synthetic states with zero BR overlap, search strategies were evaluated on BR1–BR15 during development — performance on unseen customer orders should always be validated on real CSV exports. Reported latencies measure native C++ solve time and exclude HTTP overhead and post-solve Python validation.
+
 ## Packaging & Runtime
 
 - **Binaries:** self-contained C++20 shared libraries (`.so` for Linux x86-64, GLIBC ≤ 2.36, static `libstdc++`/`libgcc`; `.dll` for Windows x64), no OpenMP, no GPL/copyleft runtime dependencies.
@@ -76,9 +85,13 @@ This repository publishes the standalone Python validators used in testing. Both
 
 ## Licensing & Contact
 
-Vega 3D is available for commercial on-premise and OEM licensing in WMS, TMS, and 3PL platforms.
+Vega 3D is an independently engineered C++20 optimization stack available for commercial technology licensing into WMS, TMS, ERP, and 3PL platforms:
 
-To run a 24-hour benchmark on 20–50 anonymized CSV orders, request evaluation binaries, or discuss licensing, contact **Oleksii Pometun**:
+- **Annual Enterprise / OEM License (Binary SDK):** on-premise Linux `.so` / Windows `.dll` libraries and REST API container for production deployment.
+- **Annual Full IP Source-Code Access License:** commercial technology license granting full C++20 source-code access, build scripts, and internal audit suites for enterprise integration (technology licensing only, not a personal buyout).
+- **24-Hour Shadow Benchmark:** send 20–50 anonymized CSV orders to compare vehicle count, fill rate, and 5-axle compliance against your current planning baseline, or request binary evaluation packages.
+
+Contact **Oleksii Pometun**:
 
 - Email: [oleksii.pometun@vegaload.eu](mailto:oleksii.pometun@vegaload.eu)
 - LinkedIn: [linkedin.com/in/oleksii-pometun](https://www.linkedin.com/in/oleksii-pometun)
