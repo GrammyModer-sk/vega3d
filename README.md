@@ -1,8 +1,10 @@
 # Vega 3D
 
-C++20 library for 3D container loading, multi-palletization, and 5-axle truck load planning.
+C++20 optimization engine for 3D container loading, multi-palletization, and 5-axle truck fleet planning.
 
-Standard WMS and TMS heuristics often leave 15–25% of trailer volume unused and skip axle-load checks after intermediate deliveries, causing extra dispatches and drive-axle fines. Vega solves 3D container loading, pallet building, cargo segregation, rear-door LIFO, and European 5-axle static balance in tens to hundreds of milliseconds on standard x86-64 CPUs — on-premise, with no GPU or cloud dependency.
+Vega determines how to arrange cargo, how many vehicles to use, and where to place each pallet or carton — enforcing orientation masks, bottom support, stacking limits, cargo segregation, rear-door LIFO, and European 5-axle static loads after every delivery stop. It runs on x86-64 CPUs (Linux and Windows) with no GPU or cloud dependency.
+
+I developed Vega independently, from the C++20 packing solvers and quantized ranking model to the REST API, standalone validators, and interactive 3D workbench. The C++ core is commercially licensed; this repository contains the OpenAPI specification, Python client example, standalone solution validators, and technical documentation.
 
 [Live demo](https://vegaload.eu) · [API docs](https://vegaload.eu/docs) · [Technical paper (PDF)](./docs/VEGA_TECHNICAL_PAPER.pdf) · [Executive brief](https://vegaload.eu/PITCH_ONEPAGER.html) · [Full benchmarks](./docs/BENCHMARKS.md)
 
@@ -71,12 +73,12 @@ This repository publishes the standalone Python validators used in testing. Both
 - **Binaries:** self-contained C++20 shared libraries (`.so` for Linux x86-64, GLIBC ≤ 2.36, static `libstdc++`/`libgcc`; `.dll` for Windows x64), no OpenMP, no GPL/copyleft runtime dependencies.
 - **Deployment:** `< 150 MB` Docker image with REST API, `X-Vega-Key` auth, concurrency limiter (`VEGA_MAX_CONCURRENT`), CSV import, and HTML/SVG loading manifests.
 
-## About & Licensing
+## Licensing & Contact
 
-I built Vega 3D in C++20 as an independent engineering project focused on practical 3D container loading and European axle-load compliance. The core library is commercially licensed for on-premise deployment and OEM integration in WMS, TMS, and 3PL software; this repository publishes the OpenAPI specification, client examples, standalone validators, and technical documentation.
+Vega 3D is available for commercial on-premise and OEM licensing in WMS, TMS, and 3PL platforms.
 
-If you want to benchmark Vega on 20–50 anonymized CSV orders from your own operations, request evaluation binaries, or discuss licensing, reach out directly:
+To run a 24-hour benchmark on 20–50 anonymized CSV orders, request evaluation binaries, or discuss licensing, contact **Oleksii Pometun**:
 
-- **Oleksii Pometun** — [oleksii.pometun@vegaload.eu](mailto:oleksii.pometun@vegaload.eu)
+- Email: [oleksii.pometun@vegaload.eu](mailto:oleksii.pometun@vegaload.eu)
 - LinkedIn: [linkedin.com/in/oleksii-pometun](https://www.linkedin.com/in/oleksii-pometun)
 - Live demo: [https://vegaload.eu](https://vegaload.eu)
