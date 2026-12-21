@@ -28,21 +28,22 @@ The script sends a 19.8-ton trailer load and a 20ft ISO container load to the li
 
 ## Benchmarks
 
-### 1. Offline 3D Container Loading (OR-Library BR1–BR15)
+### 1. Offline 3D Container Loading (`vega_offline_clp` v15, OR-Library BR1–BR15)
 
-100% bottom support, per-axis `(r1, r2, r3)` orientation masks, paired alternating runs on Debian 12 Bookworm (4 vCPU, 4 `std::thread`). Every output is checked by [`auditors/br_loader_and_auditor.py`](./auditors/br_loader_and_auditor.py).
+100% bottom support, per-axis `(r1, r2, r3)` orientation masks, paired alternating runs on Debian 12 Bookworm (4 vCPU, 4 default `std::thread`; optional `VEGA_CLP_THREADS` override). Checked by [`auditors/br_loader_and_auditor.py`](./auditors/br_loader_and_auditor.py).
 
 | Solver | Time budget | BR1–7 (700) | BR8–15 (800) | BR1–15 (1,500) | Mean latency | Validated |
 | :--- | :--- | ---: | ---: | ---: | ---: | :---: |
-| **Vega v14 (Run 1)** | 0.20 s | 94.793% | 91.730% | **93.159%** | 197.5 ms | 1,500 / 1,500 |
-| **Vega v14 (Run 2)** | 0.20 s | 94.785% | 91.710% | **93.145%** | 197.5 ms | 1,500 / 1,500 |
-| Vega v13.2 (paired) | 0.30 s | 94.278% | 90.251% | 92.130% | 284.8 ms | 1,500 / 1,500 |
+| **Vega CLP v15 (Run 1)** | 0.20 s | 95.022% | 92.186% | **93.509%** | 198.4 ms | 1,500 / 1,500 |
+| **Vega CLP v15 (Run 2)** | 0.20 s | 95.038% | 92.202% | **93.525%** | 198.4 ms | 1,500 / 1,500 |
+| Vega CLP v14 (ref.) | 0.20 s | 94.793% | 91.730% | 93.159% | 197.5 ms | 1,500 / 1,500 |
+| Vega v13.2 (paired) | 0.30 s | 94.271% | 90.234% | 92.118% | 285.1 ms | 1,500 / 1,500 |
 | BRKGA (C++20) | 0.50 s | — | — | 80.31% | 504.0 ms | 1,500 / 1,500 |
 | Greedy DFTRC-2 | greedy | — | — | 74.87% | 1.0 ms | 1,500 / 1,500 |
 
-Vega v14 improves mean volume utilization by +18.3 pp over Greedy DFTRC-2 and +12.9 pp over C++20 BRKGA at 2.5× lower latency. Time budgets are soft search cutoffs; post-pass cleanup adds minor tail latency (max 218.6 ms on the 200 ms budget; 504.0 ms mean on the 500 ms BRKGA budget). Candidate placements are ranked by an embedded 40 KB quantized `int16` MLP trained on 4.47M synthetic states with no BR benchmark instances. In a 3.0 s batch pass on a 15-instance subset (one per class BR1–BR15), Vega v14 reaches 93.837% in 2.99 s.
+Offline CLP v15 improves mean volume utilization by +0.35 to +0.38 pp over v14 (+1.40 pp over v13.2 at 30% lower latency), +18.6 pp over Greedy DFTRC-2, and +13.2 pp over C++20 BRKGA. Time budgets are soft search cutoffs; post-pass cleanup adds minor tail latency (max 210.2–213.6 ms on the 200 ms budget; 504.0 ms mean on the 500 ms BRKGA budget). Candidate placements are ranked by an embedded 40 KB quantized `int16` MLP trained on 4.47M synthetic states with no BR benchmark instances. In a 3.0 s batch pass on a 15-instance subset (one per class BR1–BR15), Offline CLP v15 reaches 94.099% (95.208% BR1–7, 93.128% BR8–15) in 3.00 s mean time.
 
-Per-class BR01–BR15 numbers and the optional online K=1 reference benchmarks are in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md).
+Per-class BR01–BR15 numbers, local Windows paired `v14 → v15` checks (run under standard `python` with all assertions active), and the optional online K=1 reference benchmarks are in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md).
 
 ### 2. Multi-Stop 5-Axle Fleet Planning (`vega_fleet_planner` v14)
 

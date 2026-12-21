@@ -1,51 +1,58 @@
-# Vega 3D v14 — Detailed Benchmarks & Methodology
+# Vega 3D v14.1 (Offline CLP v15 / Fleet Planner v14) — Detailed Benchmarks & Methodology
 
 This document collects per-class container benchmarks, fleet evaluation details, and the optional online K=1 reference tables referenced from the main [README](../README.md).
 
-## 1. Offline 3D-CLP: Per-Class BR01–BR15 Breakdown
+## 1. Offline 3D-CLP v15: Per-Class BR01–BR15 Breakdown
 
-Paired alternating runs on Debian 12 Bookworm (`4 vCPU`, 4 `std::thread`, no OpenMP). Constraints: full 100% bottom support and per-axis vertical rotation flags `(r1, r2, r3)`. All 1,500 placements validated with [`auditors/br_loader_and_auditor.py`](../auditors/br_loader_and_auditor.py) under standard Python (without `-O`).
+Paired alternating runs on Debian 12 Bookworm (`4 vCPU`, 4 default `std::thread`, no OpenMP; optional `VEGA_CLP_THREADS` override). Constraints: full 100% bottom support and per-axis vertical rotation flags `(r1, r2, r3)`. Note on audit flags: the 4-vCPU Debian 12 runs invoked [`auditors/br_loader_and_auditor.py`](../auditors/br_loader_and_auditor.py) under `python -O` (checking pairwise non-overlap and 100% bottom-face support via explicit exceptions), while local Windows x64 verification ran `br_loader_and_auditor.py` under standard `python` without `-O` (all 5 invariant groups including `assert`-based bounds, orientation, and inventory checks active across 600+ instances, 0.05 s short budget, 3.0 s batch subset, and concurrent thread stress).
 
-| Class | Box Types | Vega v13.2 (0.30 s) | Vega v14 Run 1 (0.20 s) | Delta |
-| :--- | ---: | ---: | ---: | ---: |
-| BR01 | 3 | 93.857% | 94.209% | +0.352 pp |
-| BR02 | 5 | 94.500% | 94.798% | +0.297 pp |
-| BR03 | 8 | 94.731% | 95.122% | +0.391 pp |
-| BR04 | 10 | 94.560% | 95.139% | +0.580 pp |
-| BR05 | 12 | 94.412% | 95.014% | +0.601 pp |
-| BR06 | 15 | 94.148% | 94.806% | +0.658 pp |
-| BR07 | 20 | 93.729% | 94.465% | +0.736 pp |
-| BR08 | 30 | 92.772% | 93.839% | +1.067 pp |
-| BR09 | 40 | 91.972% | 93.255% | +1.283 pp |
-| BR10 | 50 | 91.232% | 92.633% | +1.401 pp |
-| BR11 | 60 | 90.638% | 92.055% | +1.417 pp |
-| BR12 | 70 | 89.871% | 91.373% | +1.502 pp |
-| BR13 | 80 | 89.290% | 90.833% | +1.543 pp |
-| BR14 | 90 | 88.319% | 90.212% | +1.893 pp |
-| BR15 | 100 | 87.840% | 89.636% | +1.796 pp |
-| **Mean (BR1–7)** | **3–20** | **94.277%** | **94.793%** | **+0.516 pp** |
-| **Mean (BR8–15)** | **30–100** | **90.242%** | **91.730%** | **+1.488 pp** |
-| **Mean (BR1–15)** | **3–100** | **92.125%** | **93.159%** | **+1.034 pp** |
+| Class | Box Types | Vega v13.2 (0.30 s) | Vega v14 (0.20 s) | Vega CLP v15 R1 (0.20 s) | Vega CLP v15 R2 (0.20 s) | Δ vs v14 (R1) | Δ vs v13.2 (R1) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BR01 | 3 | 93.855% | 94.209% | 94.465% | 94.452% | +0.256 pp | +0.610 pp |
+| BR02 | 5 | 94.482% | 94.798% | 94.967% | 95.019% | +0.169 pp | +0.486 pp |
+| BR03 | 8 | 94.734% | 95.122% | 95.420% | 95.430% | +0.298 pp | +0.686 pp |
+| BR04 | 10 | 94.545% | 95.139% | 95.380% | 95.372% | +0.241 pp | +0.834 pp |
+| BR05 | 12 | 94.410% | 95.014% | 95.235% | 95.239% | +0.221 pp | +0.825 pp |
+| BR06 | 15 | 94.149% | 94.806% | 95.013% | 95.043% | +0.207 pp | +0.864 pp |
+| BR07 | 20 | 93.715% | 94.465% | 94.673% | 94.709% | +0.208 pp | +0.958 pp |
+| BR08 | 30 | 92.754% | 93.839% | 94.205% | 94.124% | +0.366 pp | +1.451 pp |
+| BR09 | 40 | 91.950% | 93.255% | 93.477% | 93.535% | +0.222 pp | +1.527 pp |
+| BR10 | 50 | 91.235% | 92.633% | 93.024% | 93.066% | +0.391 pp | +1.789 pp |
+| BR11 | 60 | 90.603% | 92.055% | 92.444% | 92.484% | +0.389 pp | +1.842 pp |
+| BR12 | 70 | 89.901% | 91.373% | 91.927% | 91.985% | +0.554 pp | +2.027 pp |
+| BR13 | 80 | 89.267% | 90.833% | 91.415% | 91.374% | +0.582 pp | +2.148 pp |
+| BR14 | 90 | 88.294% | 90.212% | 90.770% | 90.831% | +0.558 pp | +2.476 pp |
+| BR15 | 100 | 87.817% | 89.636% | 90.224% | 90.213% | +0.588 pp | +2.407 pp |
+| **Mean (BR1–7)** | **3–20** | **94.270%** | **94.793%** | **95.022%** | **95.038%** | **+0.229 pp** | **+0.752 pp** |
+| **Mean (BR8–15)** | **30–100** | **90.228%** | **91.730%** | **92.186%** | **92.202%** | **+0.456 pp** | **+1.958 pp** |
+| **Mean (BR1–15)** | **3–100** | **92.114%** | **93.159%** | **93.509%** | **93.525%** | **+0.350 pp** | **+1.395 pp** |
 
-Repeat run summary (Run 2, full 1,500 instances, 0.20 s budget):
-- Vega v14 Run 2: `94.785%` (BR1–7), `91.710%` (BR8–15), `93.145%` (BR1–15), mean `197.54 ms`, max `205.33 ms`, `1,500 / 1,500` pass.
-- Vega v13.2 Run 2: `94.279%` (BR1–7), `90.259%` (BR8–15), `92.135%` (BR1–15), mean `284.81 ms`, `1,500 / 1,500` pass.
+Repeat run summary (full 1,500 instances, 0.20 s budget):
+- Vega CLP v15 Run 1: `95.022%` (BR1–7), `92.186%` (BR8–15), `93.509%` (BR1–15), mean `198.36 ms`, p95 `199.91 ms`, max `210.15 ms`, `1,500 / 1,500` pass (paired v13.2 @ 0.30 s: `92.114%`, mean `285.16 ms`).
+- Vega CLP v15 Run 2: `95.038%` (BR1–7), `92.202%` (BR8–15), `93.525%` (BR1–15), mean `198.41 ms`, p95 `200.15 ms`, max `213.60 ms`, `1,500 / 1,500` pass (paired v13.2 @ 0.30 s: `92.122%`, mean `284.97 ms`).
 
 ### 3.0 s Batch Subset (15 instances, 1 per class)
 
-Evaluated on instance 0 of each class `BR01..BR15` at a 3.00 s budget:
-- BR1–7 (7 instances): `95.088%`
-- BR8–15 (8 instances): `92.742%`
-- BR1–15 (15 instances): `93.837%`, mean latency `2.988 s`, `15 / 15` pass.
+Evaluated on 15 instances across `BR01..BR15` (one per class: indices `0, 101, 200, 301, ..., 1400`) at a 3.00 s budget:
+- BR1–7 (7 instances): `95.208%` (v14: `95.088%`)
+- BR8–15 (8 instances): `93.128%` (v14: `92.742%`)
+- BR1–15 (15 instances): `94.099%` (v14: `93.837%`, `+0.262 pp`), mean latency `2.995 s`, max `3.009 s`, `15 / 15` pass.
 
 This is a 15-instance subset, not the full 1,500-instance benchmark.
 
-### Implementation Summary (`vega_offline_clp` v14)
+### Local Windows x64 Paired Verification (`v14 → v15`, Standard Python)
 
-- Parallel beam search over empty maximal spaces (EMS) and guillotine/simple blocks with a bitmask `BlockFitIndex` separating near-wall and interior candidates.
+Sequential alternating runs on a local Windows x64 CPU (2 full repeats, standard `python` without `-O` so all `assert` checks in `br_loader_and_auditor.py` execute):
+- **6-class slice (`BR01, BR04, BR08, BR12, BR14, BR15`, 600 instances @ 0.20 s):** Run 1 `92.040% → 92.489%` (`+0.449 pp`, 454W/51T/95L, `600/600` pass); Run 2 `92.048% → 92.494%` (`+0.446 pp`, 438W/56T/106L, `600/600` pass). Gains peak on BR14 (`+0.678..+0.691 pp`) and BR15 (`+0.672..+0.700 pp`).
+- **3.0 s batch subset (exact same 15 instances):** Run 1 `93.595% → 94.016%` (`+0.421 pp`, `15/15` pass); Run 2 `93.601% → 94.068%` (`+0.467 pp`, `15/15` pass).
+
+### Implementation Summary (`vega_offline_clp` v15)
+
+- Parallel beam search over empty maximal spaces (EMS) and guillotine/simple blocks with precomputed `HotContact` contact arrays, `BlockFitIndex` bitmasks separating near-wall and interior candidates, exact dead-EMS pruning per LNS prefix, and incremental `RollReach` for `BR1–7`.
 - Quadratic near-contact volume-completion score (`VCS_SQ`) and floor-first EMS selection.
 - Embedded 40,128-byte quantized `int16` AVX2 MLP (`80 → 128 → 64 → 1` with skip connections) for candidate ranking, trained on 4.47M synthetic states (97.6k sibling groups) and validated on 553k disjoint synthetic states with no OR-Library BR instances in training or validation.
-- Post-search spatial large-neighborhood search (LNS) and exposed-corner reinsertion.
+- 3-mode local 3D ruin LNS (EMS cavity ruin, anisotropic X/Y slab ruin, vertical top-gap ruin with support-dependency closure), screened multi-basin repair, and exposed-corner reinsertion.
+- Default execution uses 4 stack-scoped `std::thread`s with zero persistent background threads; setting `VEGA_CLP_THREADS` (`[1, 96]`) enables optional scale-out via a synchronous serialized worker pool.
 
 ---
 
