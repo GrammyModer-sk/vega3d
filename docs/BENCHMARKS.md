@@ -49,14 +49,40 @@ This is a 15-instance subset, not the full 1,500-instance benchmark.
 
 ---
 
-## 2. Fleet Planner v14: Evaluation Setup & Cross-Platform Notes
+## 2. Fleet Planner v14: Paired `v13.2 → v14` Tables & Cross-Platform Notes
 
-All fleet suites were run sequentially in alternating order (v13.2 vs. v14) and validated under `python -O` with [`auditors/vega_fleet_audit.py`](../auditors/vega_fleet_audit.py).
+All fleet suites were run sequentially in alternating order (v13.2 vs. v14) on Debian 12 Bookworm (`4 vCPU`) and validated under `python -O` with [`auditors/vega_fleet_audit.py`](../auditors/vega_fleet_audit.py).
 
+### Homogeneous Fleet Suites (`v13.2 → v14`)
+
+| Suite (Protocol) | Orders | Vehicles (`v13.2 → v14`) | Pallets (`v13.2 → v14`) | v14 latency | Validated |
+| :--- | ---: | :--- | :--- | ---: | :---: |
+| `Suite B` (heavy, 100% EUR) | 30 | 86 → 75 (−12.8%) | 2,242 → 1,983 (−11.6%) | 55.1–56.3 ms | 30 / 30 |
+| `DE 40t` (Track 2, AUTO EUR/IND) | 120 | 676 → 609–610 (−9.8%) | 14,670 → 14,289–14,295 (−2.6%) | 179.8–182.8 ms | 120 / 120 |
+| `ISO 40ft HC` (Track 2, AUTO EUR/IND) | 120 | 801 → 724–725 (−9.5%) | 14,362 → 14,090–14,094 (−1.9%) | 183.1–186.3 ms | 120 / 120 |
+| `Suite A` (100% EUR) | 30 | 52 → 52 (0.0%) | 1,139 → 1,113 (−2.3%) | 39.0–42.3 ms | 30 / 30 |
+| `trucks_30` (100% EUR) | 30 | 74 → 74 (0.0%) | 1,888–1,889 → 1,878 (−0.6%) | 71.3 ms | 30 / 30 |
+| `csv_20` (trips 1–20 of `trucks_30`) | 20 | 49 → 49 (0.0%) | 1,200–1,201 → 1,192 (−0.7%) | 69.2–72.4 ms | 20 / 20 |
+| `stress250` (fixed seeds `814000..814249`) | 250 | 442 → 438 (−0.9%) | 1,952 → 1,935 (−0.9%) | 3.0–3.2 ms | 250 / 250 |
+| Loose `NONE` (`33 × 600 kg`) | 1 | 1 trailer (63.39% vol) | 0 (loose) | 0.3–0.6 ms | 1 / 1 |
+
+### Heterogeneous `AUTO_FLEET_MIX` v14 (Scenario Tariffs)
+
+| Suite | Orders | `AUTO_FLEET_MIX` | Best homogeneous | vs. best homog. | vs. fixed 40t | Validated |
+| :--- | ---: | ---: | ---: | ---: | ---: | :---: |
+| `Suite A` (5 vehicle types, EUR) | 30 | €88,420 | €96,850 | −8.70% | −22.71% | 30 / 30 |
+| `Suite B` (5 vehicle types, EUR) | 30 | €135,670 | €143,100 | −5.19% | −17.78% | 30 / 30 |
+| `trucks_30` (5 vehicle types, EUR) | 30 | €132,610 | €139,750 | −5.11% | −18.54% | 30 / 30 |
+| `adr_food` (FOOD + HAZMAT) | 10 | €19,600 | €25,650 | −23.59% | −55.45% | 10 / 10 |
+| **100-Order Suite Total** | **100** | **€376,300** | **€405,350** | **−7.17%** | **−22.60%** | **100 / 100** |
+| `Track 2 mix` (8 types, EUR/IND) | 120 | €1,241,470 | €1,270,750 | −2.30% | −11.6% vs. v13.2 mix | 120 / 120 |
+
+Additional notes:
 - **Track 1 (EUR, 100% bottom support):** `Suite A` (30 orders), `Suite B` (30 heavy multi-stop orders), `trucks_30` (30 orders), and `csv_20` (20 orders overlapping trips 1–20 of `trucks_30`, reported separately so unique homogeneous orders total 581, not 601).
 - **Track 2 (120 synthetic multi-stop hybrid orders, AUTO EUR/IND):** evaluated on `EU_TRAILER_DE_40T` (`DE 40t`), `CONTAINER_40FT_HC` (`ISO 40ft HC`), and `AUTO_FLEET_MIX` with scenario tariffs.
 - **Stress & loose-cargo checks:** `stress250` is a fixed-seed reproducible suite (`814000..814249`, 250 orders; the older v13.1/v13.2 `fuzz250` generator is no longer present). The 33-crate loose case (`1200×800×1800 mm`, `600 kg` each, `pallets=NONE`, `EU_TRAILER_DE_40T`) fits in 1 trailer (`63.39%` volume, `11×3` layout shifted `+400 mm`, Steer `5,223 kg` / Drive `10,948 kg` ≤ `11,500 kg` / Tridem `17,630 kg`).
-- **Windows x64 paired verification:** `Suite B` 76–77 vehicles (vs. 86 in v13.2), `DE 40t` 614 vehicles (vs. 676), `ISO 40ft HC` 730–734 vehicles (vs. 801), `Suite A` / `trucks_30` / `csv_20` 1.3–2.1× faster than v13.2 with identical vehicle counts.
+- **Eurotruck 2-stage (`vega_eurotruck_2stage`):** 60 / 60 multi-stop EUR orders pass (~2 ms on small 24-box smoke orders; 133.0 ms mean on `Suite A + B`).
+- **Windows x64 paired verification:** `Suite B` 76–77 vehicles (vs. 86 in v13.2), `DE 40t` 614 vehicles (vs. 682–684), `ISO 40ft HC` 730–734 vehicles (vs. 803–804), `Suite A` / `trucks_30` / `csv_20` 1.3–2.1× faster than v13.2 with identical vehicle counts.
 
 ---
 
