@@ -487,17 +487,17 @@
       <svg width="24" height="24" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#0A0A0A"/><rect x="37.00" y="37.00" width="70.95" height="56.27" rx="2.4" fill="#FFFFFF"/><rect x="37.00" y="101.83" width="70.95" height="61.17" rx="2.4" fill="#FFFFFF"/><rect x="116.51" y="37.00" width="46.49" height="34.25" rx="2.4" fill="#FFFFFF"/><rect x="116.51" y="79.82" width="46.49" height="28.14" rx="2.4" fill="#FFFFFF"/><polygon points="118.91,127.48 152.04,127.48 160.60,118.91 127.48,118.91" fill="#B8A1F3" stroke="#B8A1F3" stroke-width="4.8" stroke-linejoin="round"/><polygon points="152.04,127.48 160.60,118.91 160.60,152.04 152.04,160.60" fill="#5B33C2" stroke="#5B33C2" stroke-width="4.8" stroke-linejoin="round"/><polygon points="118.91,127.48 152.04,127.48 152.04,160.60 118.91,160.60" fill="#8657EE" stroke="#8657EE" stroke-width="4.8" stroke-linejoin="round"/></svg>
       <span class="brand-name">Vega <span>3D</span></span>
     </div>
-    <div class="doc-meta">OEM Licensing &amp; IP Acquisition Brief &nbsp;&middot;&nbsp; Release 14.0 (VEGA v14) &nbsp;&middot;&nbsp; Dec 2026</div>
+    <div class="doc-meta">Technical &amp; Licensing Brief &nbsp;&middot;&nbsp; Release 14.0 (Vega v14) &nbsp;&middot;&nbsp; Dec 2026</div>
   </div>
 
   <header class="masthead">
     <div>
       <h1>
-        Sub-second 3D load core.
-        <span>Online to fleet and container.</span>
+        C++20 3D load planning core.
+        <span>Containers, pallets, and 5-axle fleets.</span>
       </h1>
       <p class="lead">
-        Production C++20 optimization suite for container packing, multi-palletization, hybrid loose cargo, and multi-stop static axle compliance. Runs on-premise with zero GPU, zero PyTorch, and mandatory independent physical auditing on every plan.
+        Native C++20 optimization library for container loading, multi-palletization, hybrid loose cargo, and multi-stop European axle compliance. Runs on-premise on x86-64 CPUs with no GPU or ML runtime, verified by standalone Python validators.
       </p>
     </div>
     <table class="meta-table" aria-label="Technical specifications">
@@ -609,44 +609,44 @@
         </tbody>
       </table>
       <p class="caption">
-        <strong>VEGA v14:</strong> Smooth quadratic O(1) <code>VCS_SQ</code>, sublinear <code>v_pow</code> + hybrid block pools + <code>ems_mode=6</code>, 40.1 KB zero-leakage AVX2 <code>int16</code> Distilled Skip-MLP oracle (<code>80&rarr;128&rarr;64&rarr;1</code>, 4.47M synthetic rows), strictly-monotonic endgame polish. Per-class Run 1 (BR01&ndash;BR15): 94.21, 94.80, 95.12, 95.14, 95.01, 94.81, 94.47, 93.84, 93.26, 92.63, 92.06, 91.37, 90.83, 90.21 (+1.89 pp), 89.64% (+1.80 pp). Audited under <code>python -O</code> by <code>br_loader_and_auditor.py</code>.
+        <strong>Vega v14:</strong> Parallel EMS and guillotine-block beam search with an embedded 40 KB quantized <code>int16</code> AVX2 ranking MLP (<code>80&rarr;128&rarr;64&rarr;1</code>, trained on 4.47M synthetic states with no BR instances) and spatial LNS cleanup. Per-class Run 1 (BR01&ndash;BR15): 94.21, 94.80, 95.12, 95.14, 95.01, 94.81, 94.47, 93.84, 93.26, 92.63, 92.06, 91.37, 90.83, 90.21 (+1.89 pp), 89.64% (+1.80 pp). Checked by standalone <code>br_loader_and_auditor.py</code> (standard <code>python</code>).
       </p>
 
       <div class="sec-head sec-gap">
         <span class="sec-title"><span class="sec-num">02</span>Fleet Planner v14 (Paired vs. v13.2 &amp; Mix)</span>
-        <span class="sec-tag">zero-import audit</span>
+        <span class="sec-tag">standalone validator</span>
       </div>
       <table class="bt">
         <thead>
           <tr>
             <th>Engine &amp; Benchmark</th>
-            <th class="num">Verified Output</th>
+            <th class="num">Result</th>
             <th class="num">Avg Time</th>
-            <th class="num">Audit</th>
+            <th class="num">Check</th>
           </tr>
         </thead>
         <tbody>
           <tr class="emph">
             <td>Suite B &middot; Heavy (100% EUR)</td>
-            <td class="num">86&rarr;75t (&minus;12.8%) &middot; &minus;11.6% pal.</td>
+            <td class="num">86&rarr;75 veh. (&minus;12.8%) &middot; &minus;11.6% pal.</td>
             <td class="num">55.7 ms</td>
             <td class="num"><span class="audit-ok">30/30</span></td>
           </tr>
           <tr class="emph">
             <td>DE 40t / ISO 40ft HC (Track 2)</td>
-            <td class="num">&minus;9.9% / &minus;9.6% veh. vs v13.2</td>
+            <td class="num">&minus;9.8% / &minus;9.5% veh. vs v13.2</td>
             <td class="num">181 / 185 ms</td>
             <td class="num"><span class="audit-ok">240/240</span></td>
           </tr>
           <tr>
-            <td>Suite A / trucks_30 / csv_20</td>
-            <td class="num">52 / 74 / 49t (&minus;28..36% ms)</td>
+            <td>Suite A / trucks_30 (EUR)</td>
+            <td class="num">52 / 74 veh. (&minus;20..36% ms)</td>
             <td class="num">41&ndash;71 ms</td>
-            <td class="num"><span class="audit-ok">80/80</span></td>
+            <td class="num"><span class="audit-ok">60/60</span></td>
           </tr>
           <tr class="sub">
             <td>External ref (trucks_30 floor)</td>
-            <td class="num">OR-Tools 20/30 (26.7s) &middot; Greedy 97t (13/30)</td>
+            <td class="num">OR-Tools 20/30 (26.7 s) &middot; Greedy 97 veh. (13/30)</td>
             <td class="num">26.7 s / 215 ms</td>
             <td class="num"><span class="audit-dim">ref</span></td>
           </tr>
@@ -658,7 +658,7 @@
           </tr>
           <tr>
             <td>Track 2 Mix (120) + stress250</td>
-            <td class="num">&minus;2.3% vs hom. (&minus;11.6% v13.2) + 438t</td>
+            <td class="num">&minus;2.3% vs hom. (&minus;11.6% v13.2) + 438 veh.</td>
             <td class="num">342 / 3 ms</td>
             <td class="num"><span class="audit-ok">370/370</span></td>
           </tr>
@@ -671,7 +671,7 @@
         </tbody>
       </table>
       <p class="caption">
-        Every solution is checked post-solve by <code>vega_fleet_audit.py</code> (active even under <code>python -O</code>): exact 2D rectangle-union support, CoM polygon, vertical force-DAG load cascade, rigid 90&deg; rotation, LIFO, and per-stop static axle balance.
+        Every solution is verified post-solve by <code>vega_fleet_audit.py</code> (active under <code>python -O</code>): 2D rectangle-union support, CoM polygon, vertical force-DAG load cascade, rigid 90&deg; rotation, LIFO, and per-stop static axle balance. Overlapping <code>csv_20</code> subset (trips 1&ndash;20 of <code>trucks_30</code>, 49 veh.) passes 20/20 separately without double-counting.
       </p>
     </div>
 
@@ -710,7 +710,7 @@
         </table>
       </div>
       <p class="caption">
-        End-customer freight ROI: &minus;26.8% trucks vs. Greedy (71 vs. 97 trucks on 30 non-modular trips, 0 axle fines). Interactive client ROI calculator ships live in the 3D Web UI.
+        End-customer freight impact: &minus;23.7% vehicles vs. Greedy Shelf (74 vs. 97 trailers on 30 multi-stop orders, 0 vs. 17 axle-load violations). An interactive ROI calculator is included in the 3D web UI.
       </p>
 
       <div class="sec-head sec-gap">
@@ -780,14 +780,14 @@
 
           <rect x="258" y="67" width="121" height="26" fill="#0c0c0e"/>
           <text x="318.5" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_eurotruck_2stage</text>
-          <text x="318.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">EUR &rarr; 13.6 m &middot; 2&ndash;5 ms</text>
+          <text x="318.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">EUR &rarr; 13.6 m &middot; ~2 / 133 ms</text>
 
-          <!-- Layer 4: Auditors -->
+          <!-- Layer 4: Validators -->
           <line x1="62" y1="93" x2="62" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>
           <line x1="190" y1="93" x2="190" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>
           <line x1="318" y1="93" x2="318" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>
           <rect x="1" y="100" width="378" height="17" fill="#ffffff" stroke="#a1a1aa" stroke-width="0.75" stroke-dasharray="3,2"/>
-          <text x="190" y="111.2" text-anchor="middle" fill="#27272a" font-family="Consolas, monospace" font-size="6.5">Independent Zero-Import Physical Auditors (geometry &middot; DAG load &middot; LIFO &middot; per-stop axles)</text>
+          <text x="190" y="111.2" text-anchor="middle" fill="#27272a" font-family="Consolas, monospace" font-size="6.5">Standalone Python Validators (geometry &middot; DAG load &middot; LIFO &middot; per-stop axles)</text>
         </svg>
       </div>
       <p class="caption">
@@ -837,48 +837,48 @@
         </tbody>
       </table>
       <p class="caption">
-        Reference metrics from <code>results.json</code>. The online neural stack is strictly separate from the Zero-Torch C++20 production core and is not required to run Fleet Planner, Offline CLP, or Eurotruck 2-Stage. Training pipeline and weights can be transferred alongside full IP acquisition upon request.
+        Reference metrics from <code>results.json</code>. The online neural module is separate from the core C++20 solvers and is not required for Fleet Planner, Offline CLP, or Eurotruck 2-Stage. Training code and weights can be included under source licensing agreements.
       </p>
     </div>
   </section>
 
   <section class="deals-section">
     <div class="sec-head">
-      <span class="sec-title"><span class="sec-num">07</span>Transaction Structures</span>
+      <span class="sec-title"><span class="sec-num">07</span>Licensing &amp; Evaluation Options</span>
       <span class="sec-tag">deliverables</span>
     </div>
     <div class="deal-grid">
       <div class="deal">
-        <div class="deal-kicker"><span>Option A &middot; Free Validation</span></div>
-        <h3>Free 24h CSV Shadow Audit &amp; Pilot</h3>
-        <p>Zero-risk validation on 20&ndash;50 real WMS/TMS orders using binary-only <code>VEGA_EVAL_DEMO.zip</code>.</p>
+        <div class="deal-kicker"><span>Option A &middot; Evaluation</span></div>
+        <h3>24h CSV Benchmark &amp; Binary Pilot</h3>
+        <p>Evaluate on 20&ndash;50 anonymized WMS/TMS orders using binary-only <code>VEGA_EVAL_DEMO.zip</code>.</p>
         <ul>
           <li>Stripped Win <code>.dll</code> and Linux <code>.so</code> binaries</li>
-          <li>1-click local UI, REST API &amp; Docker image</li>
-          <li>Zero C++ source exposure prior to signing</li>
-          <li>Side-by-side audit on customer CSV data</li>
+          <li>Local 3D web UI, REST API &amp; Docker image</li>
+          <li>Standalone Python constraint validators</li>
+          <li>Side-by-side comparison on customer CSV data</li>
         </ul>
       </div>
       <div class="deal primary">
         <div class="deal-kicker"><span>Option B &middot; Commercial</span><span class="rec">Recommended</span></div>
         <h3>Commercial On-Premise / OEM License</h3>
-        <p>Perpetual right to embed, customize, and ship inside your WMS/TMS suite with zero per-call fees.</p>
+        <p>Annual or perpetual right to embed and ship inside your WMS/TMS platform with no per-call fees.</p>
         <ul>
-          <li>Complete C++20 core &amp; Python SDK source</li>
+          <li>Full C++20 core &amp; Python SDK source</li>
           <li>Unlimited on-prem / air-gapped deployments</li>
           <li>Multi-stage Docker &amp; CI smoke suite</li>
-          <li>Direct engineering handover &amp; integration</li>
+          <li>Direct engineering integration support</li>
         </ul>
       </div>
       <div class="deal">
-        <div class="deal-kicker"><span>Option C &middot; Exclusive Buyout</span></div>
-        <h3>Full IP Acquisition</h3>
-        <p>Exclusive ownership transfer via escrow with <code>VEGA_FULL_IP_RELEASE.zip</code> and deed of assignment.</p>
+        <div class="deal-kicker"><span>Option C &middot; Source Transfer</span></div>
+        <h3>Source Ownership &amp; IP Licensing</h3>
+        <p>Full source transfer and build handover packaged in <code>VEGA_FULL_IP_RELEASE.zip</code>.</p>
         <ul>
-          <li>Exclusive title to C++20 solvers &amp; SDK</li>
-          <li>Clean-room license &amp; dependency audit</li>
-          <li>SHA-256 manifest &amp; reproducible builds</li>
-          <li>Optional online K=1 neural stack included</li>
+          <li>C++20 solvers, Python SDK &amp; test suites</li>
+          <li>Dependency &amp; license audit manifest</li>
+          <li>SHA-256 inventory &amp; reproducible builds</li>
+          <li>Optional online K=1 neural module included</li>
         </ul>
       </div>
     </div>
@@ -886,7 +886,7 @@
 
   <footer>
     <span><strong>VEGA 3D</strong> &nbsp;&middot;&nbsp; v14.0 &nbsp;&middot;&nbsp; Live Demo: <a href="https://vegaload.eu" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">vegaload.eu</a></span>
-    <span>IP Acquisition &amp; Licensing: <a href="mailto:oleksii.pometun@vegaload.eu" style="color:inherit;text-decoration:none;">oleksii.pometun@vegaload.eu</a> &nbsp;&middot;&nbsp; <a href="https://www.linkedin.com/in/oleksii-pometun" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">linkedin.com/in/oleksii-pometun</a></span>
+    <span>Licensing &amp; Evaluation: <a href="mailto:oleksii.pometun@vegaload.eu" style="color:inherit;text-decoration:none;">oleksii.pometun@vegaload.eu</a> &nbsp;&middot;&nbsp; <a href="https://www.linkedin.com/in/oleksii-pometun" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">linkedin.com/in/oleksii-pometun</a></span>
   </footer>
 </article>
 

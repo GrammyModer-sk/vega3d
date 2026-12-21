@@ -882,7 +882,7 @@
     },
     "/api/offline-clp": {
       "post": {
-        "summary": "Single-container 3D-CLP (vega_offline_clp, strict 100% support, sub-second C++20)",
+        "summary": "Single-container 3D-CLP (vega_offline_clp, 100% bottom support, native C++20)",
         "tags": [
           "Offline CLP"
         ],
