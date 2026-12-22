@@ -87,8 +87,8 @@ This repository publishes the standalone Python validators used in testing. Both
 
 Vega 3D is an independently engineered C++20 optimization stack available for commercial technology licensing into WMS, TMS, ERP, and 3PL platforms:
 
-- **Annual Enterprise / OEM License (Binary SDK):** on-premise Linux `.so` / Windows `.dll` libraries and REST API container for production deployment.
-- **Annual Full IP Source-Code Access License:** commercial technology license granting full C++20 source-code access, build scripts, and internal audit suites for enterprise integration (technology licensing only, not a personal buyout).
+- **Annual Enterprise / OEM License (Binary SDK + optional Source Escrow):** non-exclusive on-premise Linux `.so` / Windows `.dll` libraries and REST API container for WMS, TMS, ERP, and 3PL platforms.
+- **Full IP Source-Code License / Technology Acquisition:** commercial transfer of full C++20 source-code access, build scripts, and internal audit suites (non-exclusive source license or full IP asset purchase — technology only, not a personal buyout).
 - **24-Hour Shadow Benchmark:** send 20–50 anonymized CSV orders to compare vehicle count, fill rate, and 5-axle compliance against your current planning baseline, or request binary evaluation packages.
 
 Contact **Oleksii Pometun**:
