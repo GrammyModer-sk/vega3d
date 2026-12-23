@@ -68,7 +68,7 @@
           },
           "max_concurrent": {
             "type": "integer",
-            "example": 4
+            "example": 2
           },
           "active_solvers": {
             "type": "integer",

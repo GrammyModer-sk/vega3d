@@ -6,6 +6,7 @@ Calls:
      and validates the raw solution locally with auditors/vega_fleet_audit.py
   3. POST /api/offline-clp (20ft ISO container, 100% bottom support)
      and validates every box placement locally with auditors/br_loader_and_auditor.py
+  4. POST /api/fleet/manifest with different cost and emissions priorities
 
 Uses only the Python 3.10+ standard library.
 """
@@ -146,6 +147,24 @@ def main() -> None:
         f"solve_ms={clp_res.get('solve_ms')} "
         f"local_audit=PASS ({100.0 * clp_check['fill_ratio']:.2f}%)"
     )
+
+    # Both vehicles fit this order. The per-trip factors are illustrative.
+    van, rigid = "VAN_3_5T", "RIGID_7_5T"
+    mix = _post_json("/api/fleet/manifest", {
+        "format": "json", "vehicle": "AUTO_FLEET_MIX", "pallets": "NONE",
+        "candidate_vehicles": [van, rigid],
+        "vehicle_costs": {van: 450, rigid: 780},
+        "vehicle_co2_kg": {van: 200, rigid: 90},
+        "items": [{"name": "Crate", "l": 1200, "w": 800, "h": 1500,
+                   "qty": 2, "weight": 420, "stop_id": 1, "upright_only": True}],
+    })
+    plans = mix["solution"]["pareto_frontier"]
+    for key, code, eur, kg in (("min_eur", van, 450, 200), ("min_co2", rigid, 780, 90)):
+        plan = plans[key]
+        if not (plan["audit_passed"] and plan["vehicle_codes"] == [code]
+                and plan["total_cost_eur"] == eur and plan["co2_kg"] == kg):
+            raise RuntimeError(f"Unexpected {key} plan: {plan}")
+        print(f"[4] {key} -> {code}, EUR {eur}, {kg} kg CO2")
 
 
 if __name__ == "__main__":

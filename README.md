@@ -16,13 +16,15 @@ I developed Vega independently, from the C++20 packing solvers and quantized ran
 python examples/client_quickstart.py
 ```
 
-The script sends a 19.8-ton trailer load and a 20ft ISO container load to the live API at `https://vegaload.eu`, then checks both returned layouts locally with the standalone Python validators in [`auditors/`](./auditors). Requires Python 3.10+ standard library only (the public demo runs on a shared Azure instance, so API latency is higher than on dedicated 4-vCPU hardware).
+The script sends a 19.8-ton trailer load and a 20ft ISO container load to the [live API](https://vegaload.eu/docs), then checks both layouts locally with the [standalone validators](./auditors). It uses only the Python 3.10+ standard library.
+
+The last request shows how to compare cost and emissions. Both vehicles fit the same two crates. With the example tariffs and per-trip emissions, `min_eur` selects the van (€450, 200 kg CO₂) and `min_co2` selects the rigid truck (€780, 90 kg CO₂). The main loading plan still follows the cost objective.
 
 ## Capabilities
 
 - **Container loading (`vega_offline_clp`):** single-container 3D packing under 100% bottom support and per-axis vertical rotation masks `(r1, r2, r3)`.
 - **Fleet load planning (`vega_fleet_planner` v15):** two-stage palletization (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, custom, or loose cargo) with parallel `plan_auto_pallet` into 14 vehicle and ISO container presets (including 2-lane maritime pinwheel: 11 EUR in 20ft, 25 in 40ft), second-tier stacking, 6-group segregation (`FOOD`, `HAZMAT`, `CHEMICAL`, `ODOR`, `PHARMA`, `CHILLED`), rear-door LIFO, GLEC/EEA `co2_kg_per_trip` accounting, and 2-beam 5-axle static balance checked at departure and after every unloading stop.
-- **Mixed fleet optimization (`AUTO_FLEET_MIX` v15):** chooses minimum-cost combinations of trailers, rigid trucks, and vans under each vehicle's geometry, payload, and segregation rules, returning an audited 3-plan Pareto frontier (`min_eur`, `min_co2`, `min_vehicles`) against `cheapest_homogeneous_eur`.
+- **Mixed fleet optimization (`AUTO_FLEET_MIX` v15)** compares valid plans found within the search budget. Read `solution.pareto_frontier` for the lowest cost, lowest emissions and fewest vehicles. These choices can coincide. Set `vehicle_co2_kg` by vehicle code to override the default factors. Each trip contributes to the total.
 - **Online conveyor packing (optional, `K=1`):** separate 1.07 MB CPU neural module for single-item streams without lookahead — 77.66% mean fill on Zhao-300 with 400/400 physics checks passed (vs. 46/400 for PCT and AR2L; full table in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md)).
 - **Integration:** thread-safe C ABI (`thread_local` solver state) for C++, Python, C#, Java, Go, or Rust; OpenAPI 3.0.3 REST server ([`api/openapi.json`](./api/openapi.json)), ERP/WMS CSV import, and printable HTML/SVG loading manifests.
 
