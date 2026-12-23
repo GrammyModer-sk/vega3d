@@ -21,8 +21,8 @@ The script sends a 19.8-ton trailer load and a 20ft ISO container load to the li
 ## Capabilities
 
 - **Container loading (`vega_offline_clp`):** single-container 3D packing under 100% bottom support and per-axis vertical rotation masks `(r1, r2, r3)`.
-- **Fleet load planning (`vega_fleet_planner`):** two-stage palletization (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, custom, or loose cargo) into 14 vehicle and ISO container presets (including 2-lane maritime pinwheel: 11 EUR in 20ft, 25 in 40ft), second-tier stacking, 6-group segregation (`FOOD`, `HAZMAT`, `CHEMICAL`, `ODOR`, `PHARMA`, `CHILLED`), rear-door LIFO, and 2-beam 5-axle static balance checked at departure and after every unloading stop.
-- **Mixed fleet optimization (`AUTO_FLEET_MIX`):** chooses minimum-cost combinations of trailers, rigid trucks, and vans under each vehicle's geometry, payload, and segregation rules.
+- **Fleet load planning (`vega_fleet_planner` v15):** two-stage palletization (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, custom, or loose cargo) with parallel `plan_auto_pallet` into 14 vehicle and ISO container presets (including 2-lane maritime pinwheel: 11 EUR in 20ft, 25 in 40ft), second-tier stacking, 6-group segregation (`FOOD`, `HAZMAT`, `CHEMICAL`, `ODOR`, `PHARMA`, `CHILLED`), rear-door LIFO, GLEC/EEA `co2_kg_per_trip` accounting, and 2-beam 5-axle static balance checked at departure and after every unloading stop.
+- **Mixed fleet optimization (`AUTO_FLEET_MIX` v15):** chooses minimum-cost combinations of trailers, rigid trucks, and vans under each vehicle's geometry, payload, and segregation rules, returning an audited 3-plan Pareto frontier (`min_eur`, `min_co2`, `min_vehicles`) against `cheapest_homogeneous_eur`.
 - **Online conveyor packing (optional, `K=1`):** separate 1.07 MB CPU neural module for single-item streams without lookahead — 77.66% mean fill on Zhao-300 with 400/400 physics checks passed (vs. 46/400 for PCT and AR2L; full table in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md)).
 - **Integration:** thread-safe C ABI (`thread_local` solver state) for C++, Python, C#, Java, Go, or Rust; OpenAPI 3.0.3 REST server ([`api/openapi.json`](./api/openapi.json)), ERP/WMS CSV import, and printable HTML/SVG loading manifests.
 
@@ -45,7 +45,7 @@ Offline CLP v15 improves mean volume utilization by +0.35 to +0.38 pp over v14 (
 
 Per-class BR01–BR15 numbers, local Windows paired `v14 → v15` checks (run under standard `python` with all assertions active), and the optional online K=1 reference benchmarks are in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md).
 
-### 2. Multi-Stop 5-Axle Fleet Planning (`vega_fleet_planner` v14)
+### 2. Multi-Stop 5-Axle Fleet Planning (`vega_fleet_planner` v15 · paired v14 benchmark baseline)
 
 Evaluated on Debian 12 Bookworm (4 vCPU) and verified with [`auditors/vega_fleet_audit.py`](./auditors/vega_fleet_audit.py) under `python -O`.
 

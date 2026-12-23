@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Vega 3D Enterprise Load Core API",
-    "version": "14.1.0",
-    "description": "Pure-stdlib on-premise REST API wrapping statically linked C++20 3D load planning engines (Fleet Planner v14, Offline CLP v15, Eurotruck 2-Stage) with independent physical auditing and bounded semaphore concurrency (VEGA_MAX_CONCURRENT)."
+    "version": "15.0.0",
+    "description": "Pure-stdlib on-premise REST API wrapping statically linked C++20 3D load planning engines (Fleet Planner v15 with GLEC/EEA CO2 & 3-plan Pareto frontier, Offline CLP v15, Eurotruck 2-Stage) with independent physical auditing and bounded semaphore concurrency (VEGA_MAX_CONCURRENT)."
   },
   "servers": [
     {
@@ -52,7 +52,7 @@
           },
           "version": {
             "type": "string",
-            "example": "14.1.0"
+            "example": "15.0.0"
           },
           "zero_torch_mode": {
             "type": "boolean",
@@ -216,7 +216,29 @@
                 "type": "object"
               }
             ],
-            "default": "EU_TRAILER_13_6M"
+            "default": "EU_TRAILER_13_6M",
+            "description": "Vehicle preset code, 'AUTO_FLEET_MIX' (heterogeneous optimizer with 3-plan Pareto frontier), or custom vehicle spec object."
+          },
+          "candidate_vehicles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional candidate vehicle presets for AUTO_FLEET_MIX."
+          },
+          "vehicle_costs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Optional EUR per-trip tariff overrides for AUTO_FLEET_MIX."
+          },
+          "vehicle_co2_kg": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Optional GLEC/EEA CO2 kg per-trip overrides for AUTO_FLEET_MIX Pareto optimization."
           },
           "pallets": {
             "oneOf": [
