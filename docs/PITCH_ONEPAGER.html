@@ -76,7 +76,6 @@
     overflow: hidden;
   }
 
-  /* Masthead */
   .topbar {
     display: flex;
     justify-content: space-between;
@@ -163,7 +162,6 @@
     font-weight: 500;
   }
 
-  /* Metric strip: hairlines only, zero boxes */
   .metrics {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -206,7 +204,6 @@
     color: var(--faint);
   }
 
-  /* Content grids */
   .main-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
@@ -228,7 +225,6 @@
   }
   .main-grid > *, .eq-grid > *, .deal-grid > * { min-width: 0; }
 
-  /* Editorial section header */
   .sec-head {
     display: flex;
     justify-content: space-between;
@@ -260,7 +256,6 @@
   }
   .sec-gap { margin-top: 9px; }
 
-  /* Booktabs academic/financial tables */
   table.bt {
     width: 100%;
     border-collapse: collapse;
@@ -310,7 +305,6 @@
     font-size: 7.4px;
   }
 
-  /* Subtle hairline fill bar */
   .bar-cell { display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; }
   .bar-track {
     width: 24px;
@@ -338,7 +332,6 @@
     color: var(--ink-2);
   }
 
-  /* ROI tinted band (open top/bottom rules, zero rounded border box) */
   .roi-band {
     background: var(--tint);
     padding: 8px 10px 7px;
@@ -352,7 +345,6 @@
     line-height: 1.35;
   }
 
-  /* Spec hanging-label list */
   .spec-list {
     width: 100%;
     border-collapse: collapse;
@@ -378,7 +370,6 @@
   }
   .spec-list td.v { color: var(--ink-2); }
 
-  /* Wireframe architecture figure */
   .arch-frame {
     background: var(--tint);
     border-bottom: 1px solid var(--rule);
@@ -391,7 +382,6 @@
     display: block;
   }
 
-  /* Transaction columns - open typographic structure */
   .deals-section { margin-top: 14px; margin-bottom: 14px; }
   .deal {
     border-top: 1px solid var(--rule);
@@ -447,7 +437,6 @@
     font-size: 7px;
   }
 
-  /* Footer */
   footer {
     margin-top: auto;
     padding-top: 7px;
@@ -750,7 +739,6 @@
       </div>
       <div class="arch-frame">
         <svg class="arch-svg" viewBox="0 0 380 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vega 3D Architecture Diagram">
-          <!-- Layer 1 -->
           <rect x="1" y="2" width="378" height="21" fill="#ffffff" stroke="#0c0c0e" stroke-width="0.9"/>
           <text x="10" y="15.2" fill="#0c0c0e" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="7.6" font-weight="600">WMS / ERP / SAP / Interactive 3D Web UI</text>
           <text x="370" y="15.2" text-anchor="end" fill="#71717a" font-family="Consolas, monospace" font-size="6.5">JSON &middot; CSV &middot; SVG/HTML</text>
@@ -758,18 +746,15 @@
           <line x1="190" y1="23" x2="190" y2="33" stroke="#71717a" stroke-width="0.8"/>
           <polygon points="187.8,30.5 192.2,30.5 190,33.5" fill="#71717a"/>
 
-          <!-- Layer 2 -->
           <rect x="1" y="34" width="378" height="21" fill="#ffffff" stroke="#52525b" stroke-width="0.8"/>
           <text x="10" y="47.2" fill="#0c0c0e" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="7.5" font-weight="500">vega_web_server.py - Pure Python stdlib HTTP</text>
           <text x="370" y="47.2" text-anchor="end" fill="#71717a" font-family="Consolas, monospace" font-size="6.4">X-Vega-Key &middot; Semaphore</text>
 
-          <!-- Vertical branches -->
           <line x1="62" y1="55" x2="62" y2="66" stroke="#71717a" stroke-width="0.8"/>
           <line x1="190" y1="55" x2="190" y2="66" stroke="#71717a" stroke-width="0.8"/>
           <line x1="318" y1="55" x2="318" y2="66" stroke="#71717a" stroke-width="0.8"/>
           <text x="190" y="63" text-anchor="middle" fill="#8a6a2f" font-family="Consolas, monospace" font-size="5.6" letter-spacing="0.06em">EXTERN &quot;C&quot; ABI &middot; THREAD_LOCAL</text>
 
-          <!-- Layer 3: Native Engines -->
           <rect x="1" y="67" width="121" height="26" fill="#0c0c0e"/>
           <text x="61.5" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_fleet_planner</text>
           <text x="61.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">5T portfolio &middot; 14 veh &middot; 6 pal</text>
@@ -782,7 +767,6 @@
           <text x="318.5" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_eurotruck_2stage</text>
           <text x="318.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">EUR &rarr; 13.6 m &middot; ~2 / 133 ms</text>
 
-          <!-- Layer 4: Validators -->
           <line x1="62" y1="93" x2="62" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>
           <line x1="190" y1="93" x2="190" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>
           <line x1="318" y1="93" x2="318" y2="100" stroke="#71717a" stroke-width="0.7" stroke-dasharray="2,1.5"/>

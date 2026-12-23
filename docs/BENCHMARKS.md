@@ -1,6 +1,6 @@
-# Vega 3D v14.1 (Offline CLP v15 / Fleet Planner v14) — Detailed Benchmarks & Methodology
+# Vega 3D v15.0 (Offline CLP v15 / Fleet Planner v15) — Detailed Benchmarks & Methodology
 
-This document collects per-class container benchmarks, fleet evaluation details, and the optional online K=1 reference tables referenced from the main [README](../README.md).
+This document collects per-class container benchmarks, fleet evaluation details (paired v14 baseline; v15 adds GLEC/EEA `co2_kg_per_trip`, parallel `plan_auto_pallet`, and an audited 3-plan Pareto frontier `min_eur` / `min_co2` / `min_vehicles` in `AUTO_FLEET_MIX`), and the optional online K=1 reference tables referenced from the main [README](../README.md).
 
 ## 1. Offline 3D-CLP v15: Per-Class BR01–BR15 Breakdown
 
