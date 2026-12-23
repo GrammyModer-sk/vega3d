@@ -438,9 +438,7 @@ def audit_fleet_solution(
         raw_ls = veh.get("loose", [])
         v_gb = 0
         v_fv = 0
-        # Treat each loaded pallet as one unit for unloading and clearance checks.
         macro_bodies: List[Tuple[int, int, int, int, int, int, int, str]] = []
-        # Check individual decks and boxes in vehicle coordinates as well.
         flat_bodies: List[Tuple[int, int, int, int, int, int, str]] = []
         floor_pallets = 0
         parsed_loads: List[Tuple[int, int, int, int, int]] = []
@@ -495,7 +493,6 @@ def audit_fleet_solution(
         if max_floor > 0:
             _check(floor_pallets <= max_floor, f"Vehicle {vi}: floor pallets {floor_pallets} > {max_floor}")
 
-        # Verify second-tier pallet stacking.
         for pid, px, py, pz, rot in parsed_loads:
             if pz == 0:
                 continue
@@ -533,7 +530,6 @@ def audit_fleet_solution(
                 context=f"Vehicle {vi} Tier2 Base P{lpid}",
             )
 
-        # Verify loose cargo boxes.
         loose_stack: List[Tuple[int, int, int, int, int, int, int, int]] = []
         for entry in raw_ls:
             _check(len(entry) == 9, f"Vehicle {vi}: malformed loose box tuple")
@@ -572,7 +568,6 @@ def audit_fleet_solution(
                 context=f"Vehicle {vi} Loose",
             )
 
-        # Check for overlap and blocked access from the rear or above.
         for a, b in itertools.combinations(macro_bodies, 2):
             ox = min(a[3], b[3]) - max(a[0], b[0])
             oy = min(a[4], b[4]) - max(a[1], b[1])
@@ -589,7 +584,6 @@ def audit_fleet_solution(
                 elif b[5] == a[2]:
                     _check(a[6] <= b[6], f"Vehicle {vi}: vertical LIFO {a[7]} on {b[7]}")
 
-        # Once the next body starts past this one on X, later bodies cannot overlap it.
         if check_flattened_body_overlap and len(flat_bodies) > 1:
             sorted_fb = sorted(flat_bodies, key=lambda r: r[0])
             for i in range(len(sorted_fb)):
@@ -601,7 +595,6 @@ def audit_fleet_solution(
                     if ay0 < by1 and by0 < ay1 and az0 < bz1 and bz0 < az1:
                         raise FleetAuditError(f"Vehicle {vi}: flattened 3D overlap between {albl} and {blbl}")
 
-        # Recompute the balance at departure and after each delivery.
         stops_here = sorted({b[6] for b in macro_bodies})
         stages: List[Dict[str, Any]] = []
         for rem in [0] + stops_here:
@@ -612,7 +605,6 @@ def audit_fleet_solution(
                 cp = computed_pallets[pid]
                 if cp["stop"] <= rem:
                     continue
-                # Include the deck's own mass and transform each box centre into vehicle coordinates.
                 if cp["tare"] > 0.0:
                     fx = cp["env_b"] if rot else cp["env_a"]
                     fy = cp["env_a"] if rot else cp["env_b"]

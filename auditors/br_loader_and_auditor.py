@@ -157,7 +157,6 @@ def independent_audit_br(
         )
         total_vol += dx * dy * dz
 
-    # Boxes may share a face, edge or corner.
     for i in range(n):
         x1, y1, z1, dx1, dy1, dz1, _ = placements[i]
         for j in range(i + 1, n):
@@ -171,7 +170,6 @@ def independent_audit_br(
                     f"3D overlap between box {i} {(x1,y1,z1,dx1,dy1,dz1)} and box {j} {(x2,y2,z2,dx2,dy2,dz2)}"
                 )
 
-    # Only boxes whose top reaches the base plane can provide support.
     if full_support:
         by_top_z: Dict[int, List[Tuple[int, int, int, int]]] = {}
         for x, y, z, dx, dy, dz, _ in placements:

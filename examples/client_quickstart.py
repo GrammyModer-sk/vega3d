@@ -68,7 +68,6 @@ def _verify_clp_locally(clp_req: dict, clp_res: dict) -> dict:
         H=int(c["H"]),
         box_types=btypes,
     )
-    # API returns Three.js Y-up coordinates (x=X, y=Z, z=Y, w=DX, h=DZ, d=DY).
     placements = [
         (
             int(b["x"]),
@@ -89,7 +88,6 @@ def main() -> None:
         health = json.loads(resp.read().decode("utf-8"))
     print(f"[1] /health -> ok={health['ok']} version={health['version']} solvers={health['solvers']}")
 
-    # 33 crates (1200x800x1800 mm, 600 kg each = 19,800 kg) in loose NONE mode on 40t EU semi-trailer
     fleet_req = {
         "format": "json",
         "vehicle": "EU_TRAILER_DE_40T",
@@ -128,7 +126,6 @@ def main() -> None:
         f"local_audit={'PASS' if fleet_check['audit_pass'] else 'FAIL'}"
     )
 
-    # 20ft ISO container Offline 3D-CLP (100% bottom support)
     clp_req = {
         "container": {"L": 587, "W": 233, "H": 220},
         "time_limit_sec": 0.30,
@@ -148,7 +145,6 @@ def main() -> None:
         f"local_audit=PASS ({100.0 * clp_check['fill_ratio']:.2f}%)"
     )
 
-    # Both vehicles fit this order. The per-trip factors are illustrative.
     van, rigid = "VAN_3_5T", "RIGID_7_5T"
     mix = _post_json("/api/fleet/manifest", {
         "format": "json", "vehicle": "AUTO_FLEET_MIX", "pallets": "NONE",
