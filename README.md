@@ -47,7 +47,13 @@ Offline CLP v15 improves mean volume utilization by +0.35 to +0.38 pp over v14 (
 
 Per-class BR01–BR15 numbers, local Windows paired `v14 → v15` checks (run under standard `python` with all assertions active), and the optional online K=1 reference benchmarks are in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md).
 
-### 2. Multi-Stop 5-Axle Fleet Planning (`vega_fleet_planner` v15 · paired v14 benchmark baseline)
+### 2. Fleet Planner v15
+
+On 80 synthetic multi-stop orders, v15 used **261 trucks** with DE 40t vehicles and EUR pallets (109.0 ms per order). With eight vehicle types available, the lowest-cost plans totaled **€302,320** at scenario rates. The lowest-emissions plans totaled **108,660 kg CO₂** and the fewest-vehicle plans used **255 vehicles**. These are separate choices for the same orders. Mixed solves averaged 535.6 ms.
+
+[Paired v14 and v15 results and release checks](docs/BENCHMARKS.md#fleet-v15) · [Technical paper, section 5.2](docs/VEGA_TECHNICAL_PAPER.pdf#page=6)
+
+#### Earlier comparison of v13.2 and v14
 
 Evaluated on Debian 12 Bookworm (4 vCPU) and verified with [`auditors/vega_fleet_audit.py`](./auditors/vega_fleet_audit.py) under `python -O`.
 

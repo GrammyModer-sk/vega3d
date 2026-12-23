@@ -56,7 +56,29 @@ Sequential alternating runs on a local Windows x64 CPU (2 full repeats, standard
 
 ---
 
-## 2. Fleet Planner v14: Paired `v13.2 → v14` Tables & Cross-Platform Notes
+<a id="fleet-v15"></a>
+## 2. Fleet Planner v15
+
+The current Linux build ran on four vCPUs. Suite B uses 40 development orders and 80 test orders. Each mixed solve considers eight vehicle types. The three totals below sum separate choices per order using scenario tariffs and estimated emissions per trip.
+
+| Current v15 | Orders | Min cost | Min CO₂ | Min vehicles | Mean time |
+|---|---:|---:|---:|---:|---:|
+| Development | 40 | €135,950 | 48,410 kg | 115 | 520.3 ms |
+| Test | 80 | €302,320 | 108,660 kg | 255 | 535.6 ms |
+
+In the same release check, the initial v15 build returned 108,740 kg on the test set. Updating the vehicle emission factors used in search brought that estimate down by 80 kg. The minimum cost and vehicle count stayed the same. With only DE 40t trucks and EUR pallets, both builds used 261 vehicles on the test set. The current build averaged 109.0 ms.
+
+### Paired runs before the CO₂ update
+
+| Suite B test, 80 orders | v14 | Initial v15 | Change | Mean solver time, v14 → v15 |
+|---|---:|---:|---:|---:|
+| DE 40t, EUR pallets, run 2 | 267 trucks | 261 trucks | −2.25% | 51.0 → 109.6 ms |
+| Mixed cost, run 1 | €319,830 | €302,210 | −5.51% | 283.6 → 538.3 ms |
+| Mixed cost, run 2 | €320,250 | €302,290 | −5.61% | 289.5 → 538.6 ms |
+
+Three orders cost more in run 1 and two in run 2. Time limits allow different plans across runs. Each run covered 180 orders in two modes each, including 60 Suite A orders. All 720 results across both builds passed the audit in each run. See [section 5.2](VEGA_TECHNICAL_PAPER.pdf#page=6).
+
+### Historical comparison of v13.2 and v14
 
 All fleet suites were run sequentially in alternating order (v13.2 vs. v14) on Debian 12 Bookworm (`4 vCPU`) and validated under `python -O` with [`auditors/vega_fleet_audit.py`](../auditors/vega_fleet_audit.py).
 

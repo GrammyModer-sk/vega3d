@@ -507,12 +507,12 @@
     <div class="metric">
       <div class="metric-val">92.19<small>%</small></div>
       <div class="metric-lbl">BR8&ndash;15 Hard (800)</div>
-      <div class="metric-sub">95.02% BR1&ndash;7 &middot; 94.10% @ 3.0 s</div>
+      <div class="metric-sub">95.02% BR1&ndash;7 &middot; 94.10% (15 cases, 3 s)</div>
     </div>
     <div class="metric">
-      <div class="metric-val">&minus;12.8<small>%</small></div>
-      <div class="metric-lbl">Fleet v14 Heavy Suites</div>
-      <div class="metric-sub">Suite B / DE 40t / 40HC &middot; Mix &minus;7.2% vs hom.</div>
+      <div class="metric-val">261<small> trucks</small></div>
+      <div class="metric-lbl">Fleet Planner v15 &middot; DE 40t</div>
+      <div class="metric-sub">80 test orders &middot; 267 trucks with v14</div>
     </div>
     <div class="metric">
       <div class="metric-val">60<small> / 60</small></div>
@@ -602,65 +602,27 @@
       </p>
 
       <div class="sec-head sec-gap">
-        <span class="sec-title"><span class="sec-num">02</span>Fleet Planner v14 (Paired vs. v13.2 &amp; Mix)</span>
-        <span class="sec-tag">standalone validator</span>
+        <span class="sec-title"><span class="sec-num">02</span>Fleet Planner v15</span>
+        <span class="sec-tag">Linux &middot; 4 vCPU</span>
       </div>
       <table class="bt">
         <thead>
           <tr>
-            <th>Engine &amp; Benchmark</th>
+            <th>Suite B &middot; test orders</th>
             <th class="num">Result</th>
-            <th class="num">Avg Time</th>
+            <th class="num">Mean ms</th>
             <th class="num">Check</th>
           </tr>
         </thead>
         <tbody>
-          <tr class="emph">
-            <td>Suite B &middot; Heavy (100% EUR)</td>
-            <td class="num">86&rarr;75 veh. (&minus;12.8%) &middot; &minus;11.6% pal.</td>
-            <td class="num">55.7 ms</td>
-            <td class="num"><span class="audit-ok">30/30</span></td>
-          </tr>
-          <tr class="emph">
-            <td>DE 40t / ISO 40ft HC (Track 2)</td>
-            <td class="num">&minus;9.8% / &minus;9.5% veh. vs v13.2</td>
-            <td class="num">181 / 185 ms</td>
-            <td class="num"><span class="audit-ok">240/240</span></td>
-          </tr>
-          <tr>
-            <td>Suite A / trucks_30 (EUR)</td>
-            <td class="num">52 / 74 veh. (&minus;20..36% ms)</td>
-            <td class="num">41&ndash;71 ms</td>
-            <td class="num"><span class="audit-ok">60/60</span></td>
-          </tr>
-          <tr class="sub">
-            <td>External ref (trucks_30 floor)</td>
-            <td class="num">OR-Tools 20/30 (26.7 s) &middot; Greedy 97 veh. (13/30)</td>
-            <td class="num">26.7 s / 215 ms</td>
-            <td class="num"><span class="audit-dim">ref</span></td>
-          </tr>
-          <tr class="emph">
-            <td>AUTO_FLEET_MIX &middot; 100 Orders</td>
-            <td class="num">&minus;7.2% vs best hom. (&minus;22.6% vs 40t)</td>
-            <td class="num">110&ndash;222 ms</td>
-            <td class="num"><span class="audit-ok">100/100</span></td>
-          </tr>
-          <tr>
-            <td>Track 2 Mix (120) + stress250</td>
-            <td class="num">&minus;2.3% vs hom. (&minus;11.6% v13.2) + 438 veh.</td>
-            <td class="num">342 / 3 ms</td>
-            <td class="num"><span class="audit-ok">370/370</span></td>
-          </tr>
-          <tr>
-            <td>Eurotruck 2-Stage</td>
-            <td class="num">EUR &rarr; 13.6 m 5-axle LIFO</td>
-            <td class="num">~2 / 133 ms</td>
-            <td class="num"><span class="audit-ok">60/60</span></td>
-          </tr>
+          <tr><td>DE 40t &middot; EUR pallets</td><td class="num">261 trucks</td><td class="num">109.0</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
+          <tr><td>Mixed &middot; min cost</td><td class="num">&euro;302,320</td><td class="num">535.6</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
+          <tr><td>Mixed &middot; min CO&#8322;</td><td class="num">108,660 kg</td><td class="num">535.6</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
+          <tr><td>Mixed &middot; min vehicles</td><td class="num">255 vehicles</td><td class="num">535.6</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
         </tbody>
       </table>
       <p class="caption">
-        Every solution is verified post-solve by <code>vega_fleet_audit.py</code> (active under <code>python -O</code>): 2D rectangle-union support, CoM polygon, vertical force-DAG load cascade, rigid 90&deg; rotation, LIFO, and per-stop static axle balance. Overlapping <code>csv_20</code> subset (trips 1&ndash;20 of <code>trucks_30</code>, 49 veh.) passes 20/20 separately without double-counting.
+        The same 80 synthetic orders were solved twice, first with DE 40t trucks and then with eight vehicle types. Each mixed solve returns three alternatives. Totals use a separate plan per objective. Costs and CO&#8322; use scenario rates per trip.
       </p>
     </div>
 
@@ -699,7 +661,7 @@
         </table>
       </div>
       <p class="caption">
-        End-customer freight impact: &minus;23.7% vehicles vs. Greedy Shelf (74 vs. 97 trailers on 30 multi-stop orders, 0 vs. 17 axle-load violations). An interactive ROI calculator is included in the 3D web UI.
+        In two paired runs, the initial Fleet Planner v15 cut modeled cost by 5.51&ndash;5.61% vs. v14 on the 80 mixed test orders. Mean time rose from 289.5 to 538.6 ms in run 2. Section 02 shows the current build after the CO&#8322; update.
       </p>
 
       <div class="sec-head sec-gap">
@@ -757,7 +719,7 @@
 
           <rect x="1" y="67" width="121" height="26" fill="#0c0c0e"/>
           <text x="61.5" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_fleet_planner</text>
-          <text x="61.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">5T portfolio &middot; 14 veh &middot; 6 pal</text>
+          <text x="61.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">v15 &middot; 14 veh &middot; 6 pal</text>
 
           <rect x="129.5" y="67" width="121" height="26" fill="#0c0c0e"/>
           <text x="190" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_offline_clp</text>
