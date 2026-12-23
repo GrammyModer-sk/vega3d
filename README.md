@@ -8,7 +8,7 @@ I developed Vega independently, from the C++20 packing solvers and quantized ran
 
 [Live demo](https://vegaload.eu) · [API docs](https://vegaload.eu/docs) · [Technical paper (PDF)](./docs/VEGA_TECHNICAL_PAPER.pdf) · [Executive brief](https://vegaload.eu/PITCH_ONEPAGER.html) · [Full benchmarks](./docs/BENCHMARKS.md)
 
-![Vega 3D web workbench showing a 20ft ISO container packed to 98.1% utilization with CoG overlay](./docs/vegaload-workbench.jpg)
+![Vega 3D shows 161 of 240 boxes packed into a 20 ft ISO container at 98.7% volume utilization, with the center of gravity marked](./docs/vegaload-workbench.png)
 
 ## Try it
 
