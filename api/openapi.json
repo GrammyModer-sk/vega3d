@@ -3,7 +3,7 @@
   "info": {
     "title": "Vega 3D Enterprise Load Core API",
     "version": "15.0.0",
-    "description": "Pure-stdlib on-premise REST API wrapping statically linked C++20 3D load planning engines (Fleet Planner v15 with GLEC/EEA CO2 & 3-plan Pareto frontier, Offline CLP v15, Eurotruck 2-Stage) with independent physical auditing and bounded semaphore concurrency (VEGA_MAX_CONCURRENT)."
+    "description": "Pure-stdlib on-premise REST API wrapping statically linked C++20 3D load planning engines (Fleet Planner v15 with GLEC/EEA CO2 & 3-plan Pareto frontier, Offline CLP v17, Eurotruck 2-Stage) with independent physical auditing and bounded semaphore concurrency (VEGA_MAX_CONCURRENT)."
   },
   "servers": [
     {
@@ -904,7 +904,7 @@
     },
     "/api/offline-clp": {
       "post": {
-        "summary": "Single-container 3D-CLP (vega_offline_clp v15, 100% bottom support, native C++20)",
+        "summary": "Single-container 3D-CLP (vega_offline_clp v17, 100% bottom support, native C++20)",
         "tags": [
           "Offline CLP"
         ],

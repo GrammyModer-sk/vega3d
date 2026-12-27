@@ -1,8 +1,44 @@
-# Vega 3D v15.0 (Offline CLP v15 / Fleet Planner v15) — Detailed Benchmarks & Methodology
+# Vega 3D v15.0 (Offline CLP v17 / Fleet Planner v15) — Detailed Benchmarks & Methodology
 
-This document collects per-class container benchmarks, fleet evaluation details (paired v14 baseline; v15 adds GLEC/EEA `co2_kg_per_trip`, parallel `plan_auto_pallet`, and an audited 3-plan Pareto frontier `min_eur` / `min_co2` / `min_vehicles` in `AUTO_FLEET_MIX`), and the optional online K=1 reference tables referenced from the main [README](../README.md).
+The container, fleet and online tests use different datasets and constraints. The tables report each separately.
 
-## 1. Offline 3D-CLP v15: Per-Class BR01–BR15 Breakdown
+<a id="offline-v17"></a>
+## 1. Offline CLP v17
+
+Offline CLP v17 packs one container with full bottom support and per-axis orientation masks. A 12 KB AVX2 model ranks candidate placements. The solver explores more layouts in the first two steps and repacks boxes near gaps and at the top of the load.
+
+| Dataset | Cases | Mean fill | Mean ms | p95 ms | Max ms | Within 200 ms | Valid |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BR1–15 | 1,500 | 93.8392% | 197.43 | 198.22 | 204.54 | 1,495 | 1,500 |
+| Synthetic | 300 | 93.8415% | 197.66 | 198.76 | 213.98 | 297 | 300 |
+
+The 200 ms target applies to the native search. HTTP and Python validation take additional time. The full run compared two v17 candidates (93.8187% and 93.8392%). The two earlier v15 runs averaged 93.509% and 93.525% on the same suite. Those are historical comparisons.
+
+Modal benchmark build SHA-256 prefix `6b6cb61b0a36`. The packaged Linux library (`c3610aa00b39`) was built separately and passed a 15-case check, one case per BR class. The full benchmark measures the benchmark build. BR cases were used during solver development.
+
+Mean fill was 95.2939% on BR1–7 and 92.5663% on BR8–15.
+
+| Class | Types | Mean fill | Mean ms | Max ms | Within 200 ms |
+|---|---:|---:|---:|---:|---:|
+| BR01 | 3 | 94.8047% | 197.39 | 199.45 | 100/100 |
+| BR02 | 5 | 95.3637% | 197.34 | 204.54 | 99/100 |
+| BR03 | 8 | 95.6965% | 197.38 | 200.11 | 99/100 |
+| BR04 | 10 | 95.5471% | 197.33 | 199.14 | 100/100 |
+| BR05 | 12 | 95.4450% | 197.39 | 202.38 | 99/100 |
+| BR06 | 15 | 95.2832% | 197.41 | 200.14 | 99/100 |
+| BR07 | 20 | 94.9172% | 197.42 | 200.37 | 99/100 |
+| BR08 | 30 | 94.4755% | 197.39 | 199.02 | 100/100 |
+| BR09 | 40 | 93.9378% | 197.36 | 198.23 | 100/100 |
+| BR10 | 50 | 93.4048% | 197.48 | 198.73 | 100/100 |
+| BR11 | 60 | 92.8312% | 197.45 | 198.94 | 100/100 |
+| BR12 | 70 | 92.3195% | 197.44 | 198.58 | 100/100 |
+| BR13 | 80 | 91.7209% | 197.49 | 198.43 | 100/100 |
+| BR14 | 90 | 91.1958% | 197.55 | 198.88 | 100/100 |
+| BR15 | 100 | 90.6446% | 197.58 | 199.14 | 100/100 |
+
+A separate paired run on 150 development cases gave 93.6459% for v17 and 93.3259% for v15 (105 wins, 3 ties, 42 losses). On 300 synthetic cases the paired means were 93.7738% and 93.4846% (198 wins, 22 ties, 80 losses). These cases overlap the evaluation sets above.
+
+### Historical results for Offline CLP v15
 
 Paired alternating runs on Debian 12 Bookworm (`4 vCPU`, 4 default `std::thread`, no OpenMP; optional `VEGA_CLP_THREADS` override). Constraints: full 100% bottom support and per-axis vertical rotation flags `(r1, r2, r3)`. Note on audit flags: the 4-vCPU Debian 12 runs invoked [`auditors/br_loader_and_auditor.py`](../auditors/br_loader_and_auditor.py) under `python -O` (checking pairwise non-overlap and 100% bottom-face support via explicit exceptions), while local Windows x64 verification ran `br_loader_and_auditor.py` under standard `python` without `-O` (all 5 invariant groups including `assert`-based bounds, orientation, and inventory checks active across 600+ instances, 0.05 s short budget, 3.0 s batch subset, and concurrent thread stress).
 
@@ -76,7 +112,7 @@ In the same release check, the initial v15 build returned 108,740 kg on the test
 | Mixed cost, run 1 | €319,830 | €302,210 | −5.51% | 283.6 → 538.3 ms |
 | Mixed cost, run 2 | €320,250 | €302,290 | −5.61% | 289.5 → 538.6 ms |
 
-Three orders cost more in run 1 and two in run 2. Time limits allow different plans across runs. Each run covered 180 orders in two modes each, including 60 Suite A orders. All 720 results across both builds passed the audit in each run. See [section 5.2](VEGA_TECHNICAL_PAPER.pdf#page=6).
+Three orders cost more in run 1 and two in run 2. Time limits allow different plans across runs. Each run covered 180 orders in two modes each, including 60 Suite A orders. All 720 results across both builds passed the audit in each run. See [section 5.2](VEGA_TECHNICAL_PAPER.pdf#page=5).
 
 ### Historical comparison of v13.2 and v14
 

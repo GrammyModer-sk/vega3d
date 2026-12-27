@@ -30,28 +30,34 @@ The last request shows how to compare cost and emissions. Both vehicles fit the 
 
 ## Benchmarks
 
-### 1. Offline 3D Container Loading (`vega_offline_clp` v15, OR-Library BR1–BR15)
+### 1. Offline CLP v17
 
-100% bottom support, per-axis `(r1, r2, r3)` orientation masks, paired alternating runs on Debian 12 Bookworm (4 vCPU, 4 default `std::thread`; optional `VEGA_CLP_THREADS` override). Checked by [`auditors/br_loader_and_auditor.py`](./auditors/br_loader_and_auditor.py).
+The v17 benchmark build averaged **93.8392%** fill on 1,500 BR1–BR15 cases with four vCPUs. Mean solver time was **197.43 ms**, p95 was **198.22 ms** and the maximum was **204.54 ms**. **1,495 of 1,500** solves finished within 200 ms. All 1,500 layouts passed validation.
 
-| Solver | Time budget | BR1–7 (700) | BR8–15 (800) | BR1–15 (1,500) | Mean latency | Validated |
-| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
-| **Vega CLP v15 (Run 1)** | 0.20 s | 95.022% | 92.186% | **93.509%** | 198.4 ms | 1,500 / 1,500 |
-| **Vega CLP v15 (Run 2)** | 0.20 s | 95.038% | 92.202% | **93.525%** | 198.4 ms | 1,500 / 1,500 |
-| Vega CLP v14 (ref.) | 0.20 s | 94.793% | 91.730% | 93.159% | 197.5 ms | 1,500 / 1,500 |
-| Vega v13.2 (paired) | 0.30 s | 94.271% | 90.234% | 92.118% | 285.1 ms | 1,500 / 1,500 |
-| BRKGA (C++20) | 0.50 s | — | — | 80.31% | 504.0 ms | 1,500 / 1,500 |
-| Greedy DFTRC-2 | greedy | — | — | 74.87% | 1.0 ms | 1,500 / 1,500 |
+The 200 ms target applies to the native search. HTTP and Python validation take additional time. The full run compared two v17 candidates (93.8187% and 93.8392%). The two earlier v15 runs averaged 93.509% and 93.525% on the same suite. Those are historical comparisons.
 
-Offline CLP v15 improves mean volume utilization by +0.35 to +0.38 pp over v14 (+1.40 pp over v13.2 at 30% lower latency), +18.6 pp over Greedy DFTRC-2, and +13.2 pp over C++20 BRKGA. Time budgets are soft search cutoffs; post-pass cleanup adds minor tail latency (max 210.2–213.6 ms on the 200 ms budget; 504.0 ms mean on the 500 ms BRKGA budget). Candidate placements are ranked by an embedded 40 KB quantized `int16` MLP trained on 4.47M synthetic states with no BR benchmark instances. In a 3.0 s batch pass on a 15-instance subset (one per class BR1–BR15), Offline CLP v15 reaches 94.099% (95.208% BR1–7, 93.128% BR8–15) in 3.00 s mean time.
+[Per-class results, synthetic tests and build details](docs/BENCHMARKS.md#offline-v17) · [Technical paper, section 5.1](docs/VEGA_TECHNICAL_PAPER.pdf#page=5)
 
-Per-class BR01–BR15 numbers, local Windows paired `v14 → v15` checks (run under standard `python` with all assertions active), and the optional online K=1 reference benchmarks are in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ### 2. Fleet Planner v15
 
 On 80 synthetic multi-stop orders, v15 used **261 trucks** with DE 40t vehicles and EUR pallets (109.0 ms per order). With eight vehicle types available, the lowest-cost plans totaled **€302,320** at scenario rates. The lowest-emissions plans totaled **108,660 kg CO₂** and the fewest-vehicle plans used **255 vehicles**. These are separate choices for the same orders. Mixed solves averaged 535.6 ms.
 
-[Paired v14 and v15 results and release checks](docs/BENCHMARKS.md#fleet-v15) · [Technical paper, section 5.2](docs/VEGA_TECHNICAL_PAPER.pdf#page=6)
+[Paired v14 and v15 results and release checks](docs/BENCHMARKS.md#fleet-v15) · [Technical paper, section 5.2](docs/VEGA_TECHNICAL_PAPER.pdf#page=5)
 
 #### Earlier comparison of v13.2 and v14
 
@@ -80,11 +86,11 @@ This repository publishes the standalone Python validators used in testing. Both
 ## Engineering Decisions
 
 - **No OpenMP or ML runtime dependencies:** Early multi-threaded builds using external thread pools caused contention under a concurrent HTTP server and added runtime dependencies (`libgomp`, PyTorch/ONNX). Production solvers use stack-scoped `std::thread` workers (4 default threads) and `thread_local` scratch buffers instead.
-- **40 KB `int16` ranking model over external neural nets:** Under a 0.20 s budget, external inference overhead and cache misses cost more search depth than the scoring gain returned. Compiling a quantized `int16` Skip-MLP directly into the AVX2 binary keeps weights inside L1/L2 cache and lifts BR8–BR15 with no external model files.
-- **Rejecting tail-latency regressions over marginal mean gains:** Several experimental search extensions added ~0.02 pp on average while pushing worst-case latency past 300 ms, and separate high-core-count lab configurations required dedicated 64-vCPU servers rather than commodity hardware. Both were kept out of the production binary in favor of predictable ~200 ms behavior on standard 4-vCPU machines.
+- **Embedded ranking model.** The 12 KB `int16` model scores placements in the C++ search loop. This keeps inference on the CPU and removes the need to ship a separate runtime or model file.
+- **Search budget.** Wider search at the first two levels improved mean fill from 93.8187% to 93.8392% in the full v17 comparison. Five of 1,500 solves exceeded 200 ms. We track the maximum alongside the mean.
 - **Unaligned 128-bit vector width on Windows x64:** Windows x64 guarantees 16-byte stack alignment (not 32-byte), so unguarded `vmovdqa %ymm` spills can fault. Windows `.dll` builds enforce `-mprefer-vector-width=128 -Wa,-muse-unaligned-vector-move` and are verified to 0 aligned-YMM memory instructions via `objdump`.
 - **Per-stop statics instead of departure-only checks:** Unloading from the rear shifts the remaining center of mass forward toward the kingpin, which can overload the tractor drive axle on stop 2 even when departure loads are legal. Fleet Planner therefore evaluates the 2-beam 5-axle model after every unloading stop.
-- **Explicit verifier exceptions and honest benchmark scope:** `vega_fleet_audit.py` raises explicit exceptions rather than `assert` so checks stay active under `python -O`, while `br_loader_and_auditor.py` is run under standard `python`. Although the embedded 40 KB ranking model was trained strictly on synthetic states with zero BR overlap, search strategies were evaluated on BR1–BR15 during development — performance on unseen customer orders should always be validated on real CSV exports. Reported latencies measure native C++ solve time and exclude HTTP overhead and post-solve Python validation.
+- **Validation.** The fleet validator raises explicit exceptions. Run the container validator under standard Python because `-O` disables its assertions. Both validators run after the native solver returns.
 
 ## Packaging & Runtime
 

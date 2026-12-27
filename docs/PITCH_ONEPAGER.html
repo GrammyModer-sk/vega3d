@@ -476,7 +476,7 @@
       <svg width="24" height="24" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#0A0A0A"/><rect x="37.00" y="37.00" width="70.95" height="56.27" rx="2.4" fill="#FFFFFF"/><rect x="37.00" y="101.83" width="70.95" height="61.17" rx="2.4" fill="#FFFFFF"/><rect x="116.51" y="37.00" width="46.49" height="34.25" rx="2.4" fill="#FFFFFF"/><rect x="116.51" y="79.82" width="46.49" height="28.14" rx="2.4" fill="#FFFFFF"/><polygon points="118.91,127.48 152.04,127.48 160.60,118.91 127.48,118.91" fill="#B8A1F3" stroke="#B8A1F3" stroke-width="4.8" stroke-linejoin="round"/><polygon points="152.04,127.48 160.60,118.91 160.60,152.04 152.04,160.60" fill="#5B33C2" stroke="#5B33C2" stroke-width="4.8" stroke-linejoin="round"/><polygon points="118.91,127.48 152.04,127.48 152.04,160.60 118.91,160.60" fill="#8657EE" stroke="#8657EE" stroke-width="4.8" stroke-linejoin="round"/></svg>
       <span class="brand-name">Vega <span>3D</span></span>
     </div>
-    <div class="doc-meta">Technical &amp; Licensing Brief &nbsp;&middot;&nbsp; Release 15.0 (CLP v15 / Fleet v15) &nbsp;&middot;&nbsp; Dec 2026</div>
+    <div class="doc-meta">Technical &amp; Licensing Brief &nbsp;&middot;&nbsp; Release 15.0 (CLP v17 / Fleet v15) &nbsp;&middot;&nbsp; Dec 2026</div>
   </div>
 
   <header class="masthead">
@@ -500,14 +500,14 @@
 
   <section class="metrics" aria-label="Headline verified metrics">
     <div class="metric">
-      <div class="metric-val">93.51<small>%</small></div>
-      <div class="metric-lbl">CLP v15 &middot; BR1&ndash;15 (0.20 s)</div>
-      <div class="metric-sub">93.509% R1 / 93.525% R2 &middot; 198.4 ms avg</div>
+      <div class="metric-val">93.84<small>%</small></div>
+      <div class="metric-lbl">CLP v17 &middot; BR1&ndash;15 (0.20 s)</div>
+      <div class="metric-sub">197.43 ms mean &middot; 204.54 ms max</div>
     </div>
     <div class="metric">
-      <div class="metric-val">92.19<small>%</small></div>
+      <div class="metric-val">92.57<small>%</small></div>
       <div class="metric-lbl">BR8&ndash;15 Hard (800)</div>
-      <div class="metric-sub">95.02% BR1&ndash;7 &middot; 94.10% (15 cases, 3 s)</div>
+      <div class="metric-sub">95.29% on BR1&ndash;7 (700 cases)</div>
     </div>
     <div class="metric">
       <div class="metric-val">261<small> trucks</small></div>
@@ -531,74 +531,79 @@
         <thead>
           <tr>
             <th>Benchmark Slice</th>
-            <th class="num">Cap</th>
+            <th class="num">Budget</th>
             <th class="num">N</th>
             <th class="num">Fill Rate</th>
-            <th class="num">Latency</th>
+            <th class="num">Mean ms</th>
             <th class="num">Audit</th>
           </tr>
         </thead>
         <tbody>
-          <tr class="emph">
-            <td>BR1&ndash;BR15 Run 1 <span class="delta">(+1.395 pp vs v13.2)</span></td>
-            <td class="num">0.20 s</td>
-            <td class="num">1,500</td>
-            <td class="num">93.509%</td>
-            <td class="num">198.4 ms</td>
-            <td class="num"><span class="audit-ok">1500/1500</span></td>
-          </tr>
-          <tr>
-            <td>BR1&ndash;BR15 Run 2 <span class="delta">(+1.403 pp)</span></td>
-            <td class="num">0.20 s</td>
-            <td class="num">1,500</td>
-            <td class="num">93.525%</td>
-            <td class="num">max 213.6 ms</td>
-            <td class="num"><span class="audit-ok">1500/1500</span></td>
-          </tr>
-          <tr class="sub">
-            <td>BR1&ndash;7 (3&ndash;20 types, +0.752 pp)</td>
-            <td class="num">0.20 s</td>
-            <td class="num">700</td>
-            <td class="num">95.022%</td>
-            <td class="num">198.4 ms</td>
-            <td class="num"><span class="audit-ok">700/700</span></td>
-          </tr>
-          <tr class="sub">
-            <td>BR8&ndash;15 (30&ndash;100 types, +1.958 pp)</td>
-            <td class="num">0.20 s</td>
-            <td class="num">800</td>
-            <td class="num">92.186%</td>
-            <td class="num">198.3 ms</td>
-            <td class="num"><span class="audit-ok">800/800</span></td>
-          </tr>
-          <tr class="emph">
-            <td>Batch Mode (BR1&ndash;BR15)</td>
-            <td class="num">3.0 s</td>
-            <td class="num">15</td>
-            <td class="num">94.099%</td>
-            <td class="num">3.00 s avg</td>
-            <td class="num"><span class="audit-ok">15/15</span></td>
-          </tr>
-          <tr class="sub">
-            <td>Batch splits: BR1&ndash;7 / BR8&ndash;15</td>
-            <td class="num">3.0 s</td>
-            <td class="num">7 / 8</td>
-            <td class="num">95.21% / 93.13%</td>
-            <td class="num">3.01 s max</td>
-            <td class="num"><span class="audit-ok">PASS</span></td>
-          </tr>
-          <tr>
-            <td>vs. BRKGA (C++20) / Greedy</td>
-            <td class="num">&le;0.5 s</td>
-            <td class="num">1,500</td>
-            <td class="num">80.31% / 74.87%</td>
-            <td class="num">504 / 1 ms</td>
-            <td class="num"><span class="delta">+13.20 / +18.64 pp</span></td>
-          </tr>
+          <tr><td>v17 BR1&ndash;15</td><td class="num">0.20 s</td><td class="num">1500</td><td class="num">93.8392%</td><td class="num">197.43</td><td class="num"><span class="audit-ok">1500/1500</span></td></tr>
+          <tr><td>BR1&ndash;7</td><td class="num">0.20 s</td><td class="num">700</td><td class="num">95.2939%</td><td class="num">197.38</td><td class="num"><span class="audit-ok">700/700</span></td></tr>
+          <tr><td>BR8&ndash;15</td><td class="num">0.20 s</td><td class="num">800</td><td class="num">92.5663%</td><td class="num">197.47</td><td class="num"><span class="audit-ok">800/800</span></td></tr>
+          <tr><td>v17 synthetic</td><td class="num">0.20 s</td><td class="num">300</td><td class="num">93.8415%</td><td class="num">197.66</td><td class="num"><span class="audit-ok">300/300</span></td></tr>
+          <tr><td>v15 BR1&ndash;15 (run 1)</td><td class="num">0.20 s</td><td class="num">1500</td><td class="num">93.509%</td><td class="num">198.36</td><td class="num"><span class="audit-ok">1500/1500</span></td></tr>
+          <tr><td>v15 BR1&ndash;15 (run 2)</td><td class="num">0.20 s</td><td class="num">1500</td><td class="num">93.525%</td><td class="num">198.41</td><td class="num"><span class="audit-ok">1500/1500</span></td></tr>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         </tbody>
       </table>
       <p class="caption">
-        <strong>Offline CLP v15 (4 threads):</strong> Parallel EMS and guillotine-block beam search with an embedded 40 KB quantized <code>int16</code> AVX2 ranking MLP (<code>80&rarr;128&rarr;64&rarr;1</code>, trained on 4.47M synthetic states with no BR instances) and 3-mode local 3D ruin LNS (+0.35 pp over v14). Per-class Run 1 (BR01&ndash;BR15): 94.47, 94.97, 95.42, 95.38, 95.23, 95.01, 94.67, 94.21, 93.48, 93.02, 92.44, 91.93, 91.41, 90.77 (+2.48 pp), 90.22% (+2.41 pp). Verified by standalone <code>br_loader_and_auditor.py</code>.
+        <strong>Offline CLP v17.</strong> The benchmark build ran on four vCPUs with full bottom support. On BR1&ndash;15, 1,495 of 1,500 solves finished within 200 ms (p95 198.22 ms, max 204.54 ms). On synthetic cases, 297 of 300 did (max 213.98 ms). Times exclude HTTP and validation. The v15 rows are earlier runs.
       </p>
 
       <div class="sec-head sec-gap">
@@ -632,36 +637,36 @@
         <span class="sec-tag">WMS / TMS / ERP vendors</span>
       </div>
       <div class="roi-band">
-        <p class="roi-intro">Why WMS/TMS vendors license or acquire Vega 3D Core instead of building from scratch or paying cloud API fees:</p>
+        <p class="roi-intro">What the integration team needs to provide for each deployment option.</p>
         <table class="bt" style="font-size:7.4px;">
           <thead>
             <tr>
               <th>Approach</th>
-              <th class="num">Cost / Time</th>
+              <th class="num">Engineering work</th>
               <th class="num">Deployment</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>In-House R&amp;D</td>
-              <td class="num">~&euro;180k&ndash;280k* &middot; 12&ndash;18m</td>
-              <td class="num">Long validation cycle</td>
+              <td class="num">Solver and validation</td>
+              <td class="num">In-house</td>
             </tr>
             <tr>
               <td>Cloud API</td>
-              <td class="num">~&euro;18k&ndash;36k/yr*</td>
-              <td class="num">Off-prem &middot; net latency</td>
+              <td class="num">API integration</td>
+              <td class="num">Provider-hosted</td>
             </tr>
             <tr class="emph">
               <td>Vega 3D Core</td>
-              <td class="num">OEM / Full IP &middot; 1d API</td>
-              <td class="num"><span class="audit-ok">On-Prem &middot; &euro;0/call</span></td>
+              <td class="num">C ABI or local REST</td>
+              <td class="num">On-premise</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="caption">
-        *Illustrative EU engineering/SaaS ranges (2 senior C++/OR engineers; API setup &asymp; 1 day, ERP integration varies). In two paired runs, initial Fleet v15 cut modeled cost by 5.51&ndash;5.61% vs. v14 on the 80 mixed test orders (mean 289.5&ndash;538.6 ms).
+        On 80 synthetic mixed orders, initial Fleet v15 reduced modeled cost by 5.51&ndash;5.61% vs. v14. Mean time rose from 289.5 to 538.6 ms in run 2. Section 02 shows the current v15 build.
       </p>
 
       <div class="sec-head sec-gap">
@@ -723,7 +728,7 @@
 
           <rect x="129.5" y="67" width="121" height="26" fill="#0c0c0e"/>
           <text x="190" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_offline_clp</text>
-          <text x="190" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">v15 4T+LNS &middot; 40KB Skip-MLP</text>
+          <text x="190" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">v17 4T+LNS &middot; 12 KB MLP</text>
 
           <rect x="258" y="67" width="121" height="26" fill="#0c0c0e"/>
           <text x="318.5" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_eurotruck_2stage</text>
