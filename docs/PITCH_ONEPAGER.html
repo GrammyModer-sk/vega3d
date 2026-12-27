@@ -633,34 +633,34 @@
 
     <div>
       <div class="sec-head">
-        <span class="sec-title"><span class="sec-num">03</span>Build vs. Buy Economics</span>
-        <span class="sec-tag">WMS / TMS / ERP vendors</span>
+        <span class="sec-title"><span class="sec-num">03</span>Unloading 7 t can overload a drive axle</span>
+        <span class="sec-tag">Two-stop test</span>
       </div>
       <div class="roi-band">
-        <p class="roi-intro">What the integration team needs to provide for each deployment option.</p>
+        <p class="roi-intro">Same trailer, same two crates (7 t and 8.5 t), same delivery order. Drive axle limit 11,500 kg.</p>
         <table class="bt" style="font-size:7.4px;">
           <thead>
             <tr>
-              <th>Approach</th>
-              <th class="num">Engineering work</th>
-              <th class="num">Deployment</th>
+              <th>Layout</th>
+              <th class="num">Departure</th>
+              <th class="num">After stop 1</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>In-House R&amp;D</td>
-              <td class="num">Solver and validation</td>
-              <td class="num">In-house</td>
+              <td>Manual control</td>
+              <td class="num">10,832 kg</td>
+              <td class="num">12,242 kg (+742)</td>
             </tr>
-            <tr>
-              <td>Cloud API</td>
-              <td class="num">API integration</td>
-              <td class="num">Provider-hosted</td>
-            </tr>
+
+
+
+
+
             <tr class="emph">
-              <td>Vega 3D Core</td>
-              <td class="num">C ABI or local REST</td>
-              <td class="num">On-premise</td>
+              <td>Fleet Planner v15</td>
+              <td class="num">8,261 kg</td>
+              <td class="num">7,932 kg</td>
             </tr>
           </tbody>
         </table>
@@ -748,16 +748,16 @@
 
     <div>
       <div class="sec-head">
-        <span class="sec-title"><span class="sec-num">06</span>Online K=1 Neural Reference</span>
+        <span class="sec-title"><span class="sec-num">06</span>Online packing</span>
         <span class="sec-tag">optional &middot; decoupled</span>
       </div>
       <table class="bt">
         <thead>
           <tr>
-            <th>Method (10&sup3;, &ge;70% + CoM)</th>
-            <th class="num">Macro</th>
+            <th>Method (10³)</th>
+            <th class="num">Zhao-300</th>
             <th class="num">Avg Time</th>
-            <th class="num">Audit</th>
+            <th class="num">Audit / 400</th>
           </tr>
         </thead>
         <tbody>
@@ -788,7 +788,7 @@
         </tbody>
       </table>
       <p class="caption">
-        Reference metrics from <code>results.json</code>. The online neural module is separate from the core C++20 solvers and is not required for Fleet Planner, Offline CLP, or Eurotruck 2-Stage. Training code and weights can be included under source licensing agreements.
+        Vega and PCT see one item, AR2L up to five. Fill uses native support rules. The separate audit checks ≥70% support and center of mass. Timing samples and thread counts differ. See §5.4 of the technical paper.
       </p>
     </div>
   </section>

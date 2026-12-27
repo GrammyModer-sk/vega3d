@@ -38,6 +38,8 @@ Mean fill was 95.2939% on BR1–7 and 92.5663% on BR8–15.
 
 A separate paired run on 150 development cases gave 93.6459% for v17 and 93.3259% for v15 (105 wins, 3 ties, 42 losses). On 300 synthetic cases the paired means were 93.7738% and 93.4846% (198 wins, 22 ties, 80 losses). These cases overlap the evaluation sets above.
 
+Our local BRKGA (one population of 48, 0.50 s budget) averaged 80.306% fill. Gonçalves and Resende (2012) report 92.24% for their parallel multi-population BRKGA-CLP-S on BR1–15 with full support. Hardware, implementation and budgets differ. Table 3 of the technical paper lists the published value separately.
+
 ### Historical results for Offline CLP v15
 
 Paired alternating runs on Debian 12 Bookworm (`4 vCPU`, 4 default `std::thread`, no OpenMP; optional `VEGA_CLP_THREADS` override). Constraints: full 100% bottom support and per-axis vertical rotation flags `(r1, r2, r3)`. Note on audit flags: the 4-vCPU Debian 12 runs invoked [`auditors/br_loader_and_auditor.py`](../auditors/br_loader_and_auditor.py) under `python -O` (checking pairwise non-overlap and 100% bottom-face support via explicit exceptions), while local Windows x64 verification ran `br_loader_and_auditor.py` under standard `python` without `-O` (all 5 invariant groups including `assert`-based bounds, orientation, and inventory checks active across 600+ instances, 0.05 s short budget, 3.0 s batch subset, and concurrent thread stress).
@@ -147,17 +149,36 @@ Additional notes:
 - **Track 2 (120 synthetic multi-stop hybrid orders, AUTO EUR/IND):** evaluated on `EU_TRAILER_DE_40T` (`DE 40t`), `CONTAINER_40FT_HC` (`ISO 40ft HC`), and `AUTO_FLEET_MIX` with scenario tariffs.
 - **Stress & loose-cargo checks:** `stress250` is a fixed-seed reproducible suite (`814000..814249`, 250 orders; the older v13.1/v13.2 `fuzz250` generator is no longer present). The 33-crate loose case (`1200×800×1800 mm`, `600 kg` each, `pallets=NONE`, `EU_TRAILER_DE_40T`) fits in 1 trailer (`63.39%` volume, `11×3` layout shifted `+400 mm`, Steer `5,223 kg` / Drive `10,948 kg` ≤ `11,500 kg` / Tridem `17,630 kg`).
 - **Eurotruck 2-stage (`vega_eurotruck_2stage`):** 60 / 60 multi-stop EUR orders pass (~2 ms on small 24-box smoke orders; 133.0 ms mean on `Suite A + B`).
+
+In a separate Windows x64 rerun, Eurotruck passed all 60 orders. Suite A used 52 trucks and 1,158 pallets (63.26 ms mean). Suite B used 87 trucks and 2,316 pallets (119.19 ms). The combined mean was 91.22 ms. The earlier run averaged 132.95 ms with 139 trucks and 3,492 pallets. The runs do not establish a speedup. [Per-order results](../examples/eurotruck_audit.csv)
+
+### Why check every stop?
+
+Unloading a 7 t crate took the drive axle **742 kg over its limit** in a control layout that passed at departure. Fleet Planner v15 kept the same two crates on the same trailer and changed their positions.
+
+| Layout | Front / rear crate x (mm) | Departure | After stop 1 | Empty |
+| --- | ---: | ---: | ---: | ---: |
+| Manual control | 0 / 10,500 | 10,832 kg | **12,242 kg** | 4,964 kg |
+| Fleet Planner v15 | 5,034 / 8,034 | 8,261 kg | **7,932 kg** | 4,964 kg |
+
+Drive axle loads are rounded to the nearest kg. In this constructed test, each crate measures 3,000 × 2,400 × 1,600 mm. The rear crate comes off first, leaving 8.5 t at the front. Positions are measured from the front bulkhead to each leading edge. The EU_TRAILER_DE_40T preset uses an 11,500 kg drive axle limit. See technical paper `5.2.
+
+Run `python examples/axle_case.py` from the repository root to check [both saved layouts](../examples/axle_case.json). [Directive 96/53/EC, Annex I](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:01996L0053-20190814), points 3.4.2 and 4.1, gives the drive axle limit and the minimum 25% drive share for international traffic.
 - **Windows x64 paired verification:** `Suite B` 76–77 vehicles (vs. 86 in v13.2), `DE 40t` 614 vehicles (vs. 682–684), `ISO 40ft HC` 730–734 vehicles (vs. 803–804), `Suite A` / `trucks_30` / `csv_20` 1.3–2.1× faster than v13.2 with identical vehicle counts.
 
 ---
 
-## 3. Optional Online K=1 Neural Reference (v11 / v13)
+<a id="online"></a>
+
+## 3. Online packing (v11 / v13)
+
+Setting 1 (S1) measures fill under each method’s own support rules. Vega and Packing Configuration Tree (PCT) see only the current item (K=1). Adjustable Robust Reinforcement Learning (AR2L) sees up to five (K=5). All must place the first item. The extra audit checks ≥70% base support and center of mass. PCT and AR2L each pass 46/400 under that additional criterion. This does not imply failure under their original rules. Full support requires 100% of each base and is a separate experiment.
 
 The optional online K=1 module (decoupled from the offline CLP and Fleet solvers) uses a 1.07 MB CPU-only C++20 AVX2 stack (`Photon` + `Pulsar`) with 4-fold $C_4$ rotational averaging and residual-air value bounding $\hat{V}(S) = F_{\mathrm{cur}}(S) + \mathrm{TopAir}(S)\cdot\sigma(z_\theta(S))$.
 
 Evaluation sets: **Zhao-300** uses indices `[1500:1600]` from `rs.pt`, `cut_1.pt`, and `cut_2.pt`; **All-400** adds `[0:100]` from `ar2l_eval_discrete.pt`.
 
-| Method ($10\times 10\times 10$) | S1 Zhao-300 | S1 All-400 | S3 All-400 (100% Sup.) | Avg ms* | S1 Physics Check |
+| Method ($10\times 10\times 10$) | S1 Zhao-300 | S1 All-400 | Full support All-400 | Avg ms* | Extra audit (S1) |
 | :--- | ---: | ---: | ---: | ---: | :---: |
 | Vega v13 (Photon + Pulsar, CPU) | 77.66% | 77.23% | 69.74% | 133.9 ms | 400 / 400 |
 | Vega v11 Fast (CPU) | 77.13% | 76.12% | 68.47% | 67.7 ms | 400 / 400 |

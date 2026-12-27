@@ -1,0 +1,175 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "length_mm": 3000,
+      "width_mm": 2400,
+      "height_mm": 1600,
+      "qty": 1,
+      "r1": 0,
+      "r2": 0,
+      "r3": 1,
+      "upright_only": true,
+      "stop_id": 1,
+      "pallet_mode": -2,
+      "group_bits": 0,
+      "forbid_pallet_bits": 0,
+      "forbid_vehicle_bits": 0,
+      "weight_kg": 7000.0,
+      "max_top_load_kg": 0.0,
+      "name": "SKU #1",
+      "sku": ""
+    },
+    {
+      "id": 2,
+      "length_mm": 3000,
+      "width_mm": 2400,
+      "height_mm": 1600,
+      "qty": 1,
+      "r1": 0,
+      "r2": 0,
+      "r3": 1,
+      "upright_only": true,
+      "stop_id": 2,
+      "pallet_mode": -2,
+      "group_bits": 0,
+      "forbid_pallet_bits": 0,
+      "forbid_vehicle_bits": 0,
+      "weight_kg": 8500.0,
+      "max_top_load_kg": 0.0,
+      "name": "SKU #2",
+      "sku": ""
+    }
+  ],
+  "vehicle": {
+    "code": "EU_TRAILER_DE_40T",
+    "name": "DE 13.6m Curtainsider (StVZO 40t, strict +/-200mm CoG)",
+    "region": "Germany (DE)",
+    "inner_length_mm": 13600,
+    "inner_width_mm": 2450,
+    "inner_height_mm": 2700,
+    "axle_model": 2,
+    "max_floor_pallets": 33,
+    "allow_second_tier": true,
+    "enforce_lifo": true,
+    "allow_loose_stacking": true,
+    "front_tare": 4500.0,
+    "drive_tare": 3000.0,
+    "body_tare": 6500.0,
+    "body_tare_x": 7000.0,
+    "front_axle_x": 900.0,
+    "rear_axle_x": 10000.0,
+    "wheelbase": 3600.0,
+    "fifthwheel_x": 3300.0,
+    "front_limit": 7500.0,
+    "drive_limit": 11500.0,
+    "rear_limit": 24000.0,
+    "gvw_limit": 40000.0,
+    "payload_limit": 24000.0,
+    "min_drive_fraction": 0.25,
+    "max_lateral_mm": 200.0,
+    "max_longitudinal_mm": 0.0,
+    "cost_per_trip_eur": 2250.0,
+    "co2_kg_per_trip": 480.0
+  },
+  "control": {
+    "pallets": [],
+    "vehicles": [
+      {
+        "pallets": [],
+        "loose": [
+          [
+            2,
+            2,
+            2,
+            0,
+            25,
+            0,
+            3000,
+            2400,
+            1600
+          ],
+          [
+            1,
+            1,
+            1,
+            10500,
+            25,
+            0,
+            3000,
+            2400,
+            1600
+          ]
+        ],
+        "axes": {
+          "model": 2,
+          "payload": 15500,
+          "gross": 29500.0,
+          "front": 5211.996336996337,
+          "drive": 10831.959706959708,
+          "rear": 13456.043956043955,
+          "kingpin": 8543.956043956045,
+          "cog_x": 6241.935483870968,
+          "cog_y": 1225.0,
+          "lateral_offset": 0.0,
+          "axle_loads_kg": [
+            5211.996336996337,
+            10831.959706959708,
+            4485.347985347985,
+            4485.347985347985,
+            4485.347985347985
+          ],
+          "failures": []
+        }
+      }
+    ],
+    "auto_loose_item_ids": [],
+    "co2_kg": 480.0
+  },
+  "vega": {
+    "pallets": [],
+    "vehicles": [
+      {
+        "pallets": [],
+        "loose": [
+          [
+            2,
+            2,
+            2,
+            5034,
+            25,
+            0,
+            3000,
+            2400,
+            1600
+          ],
+          [
+            1,
+            1,
+            1,
+            8034,
+            25,
+            0,
+            3000,
+            2400,
+            1600
+          ]
+        ],
+        "axes": {
+          "model": 2,
+          "payload": 15500,
+          "gross": 29500,
+          "front": 4978.2326007326,
+          "drive": 8260.55860805861,
+          "rear": 16261.2087912088,
+          "kingpin": 5738.79120879121,
+          "cog_x": 7888.83870967742,
+          "cog_y": 1225,
+          "lateral_offset": 0
+        }
+      }
+    ],
+    "auto_loose_item_ids": [],
+    "co2_kg": 480.0
+  }
+}

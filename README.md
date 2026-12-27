@@ -8,6 +8,10 @@ I developed Vega independently, from the C++20 packing solvers and quantized ran
 
 [Live demo](https://vegaload.eu) · [API docs](https://vegaload.eu/docs) · [Technical paper (PDF)](./docs/VEGA_TECHNICAL_PAPER.pdf) · [Executive brief](https://vegaload.eu/PITCH_ONEPAGER.html) · [Full benchmarks](./docs/BENCHMARKS.md)
 
+**A truck can pass at departure and overload its drive axle at the first delivery.** In a two-crate test, unloading 7 t pushed the control layout from 10,832 to 12,242 kg (limit 11,500 kg). Fleet Planner v15 kept the same trailer and delivery order. Drive axle load went from 8,261 to 7,932 kg.
+
+[Replay both layouts](./examples/axle_case.py) with `python examples/axle_case.py` from the repository root. The public validator runs without the solver.
+
 ![Vega 3D shows 161 of 240 boxes packed into a 20 ft ISO container at 98.7% volume utilization, with the center of gravity marked](./docs/vegaload-workbench.png)
 
 ## Try it
@@ -25,7 +29,7 @@ The last request shows how to compare cost and emissions. Both vehicles fit the 
 - **Container loading (`vega_offline_clp`):** single-container 3D packing under 100% bottom support and per-axis vertical rotation masks `(r1, r2, r3)`.
 - **Fleet load planning (`vega_fleet_planner` v15):** two-stage palletization (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, custom, or loose cargo) with parallel `plan_auto_pallet` into 14 vehicle and ISO container presets (including 2-lane maritime pinwheel: 11 EUR in 20ft, 25 in 40ft), second-tier stacking, 6-group segregation (`FOOD`, `HAZMAT`, `CHEMICAL`, `ODOR`, `PHARMA`, `CHILLED`), rear-door LIFO, GLEC/EEA `co2_kg_per_trip` accounting, and 2-beam 5-axle static balance checked at departure and after every unloading stop.
 - **Mixed fleet optimization (`AUTO_FLEET_MIX` v15)** compares valid plans found within the search budget. Read `solution.pareto_frontier` for the lowest cost, lowest emissions and fewest vehicles. These choices can coincide. Set `vehicle_co2_kg` by vehicle code to override the default factors. Each trip contributes to the total.
-- **Online conveyor packing (optional, `K=1`):** separate 1.07 MB CPU neural module for single-item streams without lookahead — 77.66% mean fill on Zhao-300 with 400/400 physics checks passed (vs. 46/400 for PCT and AR2L; full table in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md)).
+- **Online conveyor packing (optional, `K=1`):** separate 1.07 MB CPU neural module for single-item streams without lookahead — 77.66% mean fill on Zhao-300 with 400/400 physics checks passed. [Preview and support rules](./docs/BENCHMARKS.md#online).
 - **Integration:** thread-safe C ABI (`thread_local` solver state) for C++, Python, C#, Java, Go, or Rust; OpenAPI 3.0.3 REST server ([`api/openapi.json`](./api/openapi.json)), ERP/WMS CSV import, and printable HTML/SVG loading manifests.
 
 ## Benchmarks
