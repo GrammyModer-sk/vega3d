@@ -8,7 +8,7 @@ I developed Vega independently, from the C++20 packing solvers and quantized ran
 
 [Live demo](https://vegaload.eu) · [API docs](https://vegaload.eu/docs) · [Technical paper (PDF)](./docs/VEGA_TECHNICAL_PAPER.pdf) · [Executive brief](https://vegaload.eu/PITCH_ONEPAGER.html) · [Full benchmarks](./docs/BENCHMARKS.md)
 
-**A truck can pass at departure and overload its drive axle at the first delivery.** In a two-crate test, unloading 7 t pushed the control layout from 10,832 to 12,242 kg (limit 11,500 kg). Fleet Planner v15 kept the same trailer and delivery order. Drive axle load went from 8,261 to 7,932 kg.
+**A truck can pass at departure and overload its drive axle at the first delivery.** In a two-crate test, unloading 7 t pushed the control layout from 10,832 to 12,242 kg (limit 11,500 kg). Fleet Planner v16 kept the same trailer and delivery order. Drive axle load went from 8,261 to 7,932 kg.
 
 [Replay both layouts](./examples/axle_case.py) with `python examples/axle_case.py` from the repository root. The public validator runs without the solver.
 
@@ -27,8 +27,8 @@ The last request shows how to compare cost and emissions. Both vehicles fit the 
 ## Capabilities
 
 - **Container loading (`vega_offline_clp`):** single-container 3D packing under 100% bottom support and per-axis vertical rotation masks `(r1, r2, r3)`.
-- **Fleet load planning (`vega_fleet_planner` v15):** two-stage palletization (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, custom, or loose cargo) with parallel `plan_auto_pallet` into 14 vehicle and ISO container presets (including 2-lane maritime pinwheel: 11 EUR in 20ft, 25 in 40ft), second-tier stacking, 6-group segregation (`FOOD`, `HAZMAT`, `CHEMICAL`, `ODOR`, `PHARMA`, `CHILLED`), rear-door LIFO, GLEC/EEA `co2_kg_per_trip` accounting, and 2-beam 5-axle static balance checked at departure and after every unloading stop.
-- **Mixed fleet optimization (`AUTO_FLEET_MIX` v15)** compares valid plans found within the search budget. Read `solution.pareto_frontier` for the lowest cost, lowest emissions and fewest vehicles. These choices can coincide. Set `vehicle_co2_kg` by vehicle code to override the default factors. Each trip contributes to the total.
+- **Fleet load planning (`vega_fleet_planner` v16):** two-stage palletization (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, custom, or loose cargo) with parallel `plan_auto_pallet`, full-height fragile underbedding and roof-fitted 2D capping, half-height `<= 1,190 mm` Tier-2 manifests with atomic-column DP, cross-stop heavy/light axle balancing, 14 vehicle and ISO container presets (including 2-lane maritime pinwheel: 11 EUR in 20ft, 25 in 40ft), 6-group segregation (`FOOD`, `HAZMAT`, `CHEMICAL`, `ODOR`, `PHARMA`, `CHILLED`), rear-door LIFO, GLEC/EEA `co2_kg_per_trip` accounting (`vega_fleet_solve_mix_v2`), and 2-beam 5-axle static balance checked at departure and after every unloading stop.
+- **Mixed fleet optimization (`AUTO_FLEET_MIX` v16)** compares valid plans found within the search budget. Read `solution.pareto_frontier` for the lowest cost, lowest emissions and fewest vehicles. These choices can coincide. Set `vehicle_co2_kg` by vehicle code to override the default factors. Each trip contributes to the total.
 - **Online conveyor packing (optional, `K=1`):** separate 1.07 MB CPU neural module for single-item streams without lookahead — 77.66% mean fill on Zhao-300 with 400/400 physics checks passed. [Preview and support rules](./docs/BENCHMARKS.md#online).
 - **Integration:** thread-safe C ABI (`thread_local` solver state) for C++, Python, C#, Java, Go, or Rust; OpenAPI 3.0.3 REST server ([`api/openapi.json`](./api/openapi.json)), ERP/WMS CSV import, and printable HTML/SVG loading manifests.
 
@@ -57,11 +57,15 @@ The 200 ms target applies to the native search. HTTP and Python validation take 
 
 
 
-### 2. Fleet Planner v15
+### 2. Fleet Planner v16
 
-On 80 synthetic multi-stop orders, v15 used **261 trucks** with DE 40t vehicles and EUR pallets (109.0 ms per order). With eight vehicle types available, the lowest-cost plans totaled **€302,320** at scenario rates. The lowest-emissions plans totaled **108,660 kg CO₂** and the fewest-vehicle plans used **255 vehicles**. These are separate choices for the same orders. Mixed solves averaged 535.6 ms.
+Across 11 paired suites against frozen v15 (**526 orders, 526/526 validated** under `python -O`, with an independent homogeneous oracle on every mixed order), Fleet Planner v16 saved **€34,750**, **10,660 kg CO₂**, **938 pallets**, and **18 vehicles**, with **0/188 worse-than-oracle** outcomes (strictly beating the oracle on 141/188 orders) and faster mean solve time on all four mixed suites:
 
-[Paired v14 and v15 results and release checks](docs/BENCHMARKS.md#fleet-v15) · [Technical paper, section 5.2](docs/VEGA_TECHNICAL_PAPER.pdf#page=5)
+- **Strictly unseen Suite C (60 orders):** DE 40t EUR dropped from `259 → 253` trucks (**−6 trucks / −2.32%**, −143 pallets); 8-vehicle mixed fleet dropped from `€304,590 → €293,480` (**−€11,110 / −3.65%**, −3,110 kg CO₂, `584.2 ms` vs. `591.7 ms`).
+- **Held-out Suite B test (80 orders):** DE 40t EUR dropped `261 → 260` trucks (−67 pallets, `147.2 ms`); 8-vehicle mixed fleet dropped `€303,430 → €298,240` (**−€5,190 / −1.71%**, −310 pallets, −1,585 kg CO₂, `549.2 ms` vs. `561.2 ms`).
+- **Other suites:** `T30` `74 → 73` trucks (−€2,200); `FUN_MIX` `24 → 22` vehicles (−€720, −3.89%); `Suite A` 0 vehicle regressions (`121 → 121` on EUR and AUTO, −8 pallets). Local Windows x64 paired verification on 160 orders (including 40 brand-new unseen orders) confirmed **−€20,340**, **−479 pallets**, and **160/160 PASS**.
+
+[Full 11-suite v16 tables, paired v14/v15 history and release checks](docs/BENCHMARKS.md#fleet-v16) · [Technical paper, section 5.2](docs/VEGA_TECHNICAL_PAPER.pdf#page=5)
 
 #### Earlier comparison of v13.2 and v14
 

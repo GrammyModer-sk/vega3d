@@ -476,7 +476,7 @@
       <svg width="24" height="24" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#0A0A0A"/><rect x="37.00" y="37.00" width="70.95" height="56.27" rx="2.4" fill="#FFFFFF"/><rect x="37.00" y="101.83" width="70.95" height="61.17" rx="2.4" fill="#FFFFFF"/><rect x="116.51" y="37.00" width="46.49" height="34.25" rx="2.4" fill="#FFFFFF"/><rect x="116.51" y="79.82" width="46.49" height="28.14" rx="2.4" fill="#FFFFFF"/><polygon points="118.91,127.48 152.04,127.48 160.60,118.91 127.48,118.91" fill="#B8A1F3" stroke="#B8A1F3" stroke-width="4.8" stroke-linejoin="round"/><polygon points="152.04,127.48 160.60,118.91 160.60,152.04 152.04,160.60" fill="#5B33C2" stroke="#5B33C2" stroke-width="4.8" stroke-linejoin="round"/><polygon points="118.91,127.48 152.04,127.48 152.04,160.60 118.91,160.60" fill="#8657EE" stroke="#8657EE" stroke-width="4.8" stroke-linejoin="round"/></svg>
       <span class="brand-name">Vega <span>3D</span></span>
     </div>
-    <div class="doc-meta">Technical &amp; Licensing Brief &nbsp;&middot;&nbsp; Release 15.0 (CLP v17 / Fleet v15) &nbsp;&middot;&nbsp; Dec 2026</div>
+    <div class="doc-meta">Technical &amp; Licensing Brief &nbsp;&middot;&nbsp; Release 15.0 (CLP v17 / Fleet v16) &nbsp;&middot;&nbsp; Dec 2026</div>
   </div>
 
   <header class="masthead">
@@ -510,9 +510,9 @@
       <div class="metric-sub">95.29% on BR1&ndash;7 (700 cases)</div>
     </div>
     <div class="metric">
-      <div class="metric-val">261<small> trucks</small></div>
-      <div class="metric-lbl">Fleet Planner v15 &middot; DE 40t</div>
-      <div class="metric-sub">80 test orders &middot; 267 trucks with v14</div>
+      <div class="metric-val">260<small> trucks</small></div>
+      <div class="metric-lbl">Fleet Planner v16 &middot; DE 40t</div>
+      <div class="metric-sub">80 test orders &middot; &minus;3.65% Unseen Mix vs v15</div>
     </div>
     <div class="metric">
       <div class="metric-val">60<small> / 60</small></div>
@@ -607,27 +607,27 @@
       </p>
 
       <div class="sec-head sec-gap">
-        <span class="sec-title"><span class="sec-num">02</span>Fleet Planner v15</span>
-        <span class="sec-tag">Linux &middot; 4 vCPU</span>
+        <span class="sec-title"><span class="sec-num">02</span>Fleet Planner v16 (vs. v15)</span>
+        <span class="sec-tag">Linux &middot; 11 suites</span>
       </div>
       <table class="bt">
         <thead>
           <tr>
-            <th>Suite B &middot; test orders</th>
+            <th>Paired Suite (v15 &rarr; v16)</th>
             <th class="num">Result</th>
             <th class="num">Mean ms</th>
             <th class="num">Check</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>DE 40t &middot; EUR pallets</td><td class="num">261 trucks</td><td class="num">109.0</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
-          <tr><td>Mixed &middot; min cost</td><td class="num">&euro;302,320</td><td class="num">535.6</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
-          <tr><td>Mixed &middot; min CO&#8322;</td><td class="num">108,660 kg</td><td class="num">535.6</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
-          <tr><td>Mixed &middot; min vehicles</td><td class="num">255 vehicles</td><td class="num">535.6</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
+          <tr><td>Suite C unseen &middot; mixed (60)</td><td class="num">&euro;293,480 (&minus;3.65%)</td><td class="num">584.2</td><td class="num"><span class="audit-ok">60/60</span></td></tr>
+          <tr><td>Suite C unseen &middot; DE 40t (60)</td><td class="num">253 trucks (&minus;6)</td><td class="num">165.8</td><td class="num"><span class="audit-ok">60/60</span></td></tr>
+          <tr><td>Suite B test &middot; mixed (80)</td><td class="num">&euro;298,240 (&minus;1.71%)</td><td class="num">549.2</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
+          <tr><td>Suite B test &middot; DE 40t (80)</td><td class="num">260 trucks (&minus;1)</td><td class="num">147.2</td><td class="num"><span class="audit-ok">80/80</span></td></tr>
         </tbody>
       </table>
       <p class="caption">
-        The same 80 synthetic orders were solved twice, first with DE 40t trucks and then with eight vehicle types. Each mixed solve returns three alternatives. Totals use a separate plan per objective. Costs and CO&#8322; use scenario rates per trip.
+        Paired v16 vs. v15 audit across 11 suites (526 orders, 0/188 worse than independent homogeneous oracle): &minus;&euro;34,750, &minus;10,660 kg CO&#8322;, &minus;938 pallets, faster on all 4 mixed suites; Suite A 0 vehicle regressions (121&rarr;121), T30 74&rarr;73.
       </p>
     </div>
 
@@ -658,7 +658,7 @@
 
 
             <tr class="emph">
-              <td>Fleet Planner v15</td>
+              <td>Fleet Planner v16</td>
               <td class="num">8,261 kg</td>
               <td class="num">7,932 kg</td>
             </tr>
@@ -666,7 +666,7 @@
         </table>
       </div>
       <p class="caption">
-        On 80 synthetic mixed orders, initial Fleet v15 reduced modeled cost by 5.51&ndash;5.61% vs. v14. Mean time rose from 289.5 to 538.6 ms in run 2. Section 02 shows the current v15 build.
+        Fleet v16 also preserves the v15 emissions-aware 3-plan Pareto frontier (<code>min_eur</code>, <code>min_co2</code>, <code>min_vehicles</code>) via <code>vega_fleet_solve_mix_v2</code>. Verified locally on Windows across 160 paired orders (&minus;&euro;20,340 vs. v15).
       </p>
 
       <div class="sec-head sec-gap">
@@ -724,7 +724,7 @@
 
           <rect x="1" y="67" width="121" height="26" fill="#0c0c0e"/>
           <text x="61.5" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_fleet_planner</text>
-          <text x="61.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">v15 &middot; 14 veh &middot; 6 pal</text>
+          <text x="61.5" y="87.5" text-anchor="middle" fill="#a1a1aa" font-family="Segoe UI, sans-serif" font-size="6.1">v16 &middot; 14 veh &middot; 6 pal</text>
 
           <rect x="129.5" y="67" width="121" height="26" fill="#0c0c0e"/>
           <text x="190" y="78.5" text-anchor="middle" fill="#f4f4f5" font-family="Consolas, monospace" font-size="6.8" font-weight="600">vega_offline_clp</text>

@@ -1,4 +1,4 @@
-# Vega 3D v15.0 (Offline CLP v17 / Fleet Planner v15) — Detailed Benchmarks & Methodology
+# Vega 3D v15.0 (Offline CLP v17 / Fleet Planner v16) — Detailed Benchmarks & Methodology
 
 The container, fleet and online tests use different datasets and constraints. The tables report each separately.
 
@@ -94,10 +94,32 @@ Sequential alternating runs on a local Windows x64 CPU (2 full repeats, standard
 
 ---
 
+<a id="fleet-v16"></a>
 <a id="fleet-v15"></a>
-## 2. Fleet Planner v15
+## 2. Fleet Planner v16
 
-The current Linux build ran on four vCPUs. Suite B uses 40 development orders and 80 test orders. Each mixed solve considers eight vehicle types. The three totals below sum separate choices per order using scenario tariffs and estimated emissions per trip.
+Paired alternating Linux runs against frozen v15 across 11 enterprise suites (**526 orders, 526/526 validated** under `python -O`, with an independent homogeneous oracle on every mixed order) saved **€34,750**, **10,660 kg CO₂**, **938 pallets**, and **18 vehicles**, with **0/188 worse-than-oracle** outcomes (strictly beating the oracle on 141/188 mixed orders) and faster mean solve times on all four mixed suites:
+
+| Suite | Orders | Audit | v15 → v16 | Δ Pallets | Δ EUR (%) | Δ CO₂ (kg) | Mean ms (v15 → v16) | Worse Than Oracle |
+|---|---:|:---:|---:|---:|---:|---:|---:|:---:|
+| `C_UNSEEN_MIX` | 60 | 60/60 | €304,590 → **€293,480** | −278 | **−€11,110 (−3.65%)** | **−3,110** | 591.7 → **584.2** | **0 / 60** |
+| `C_UNSEEN_SINGLE` | 60 | 60/60 | 259 → **253** veh | −143 | **−€8,700 (−2.32%)** | **−2,880** | 142.0 → 165.8 | — |
+| `B_TEST_MIX` | 80 | 80/80 | €303,430 → **€298,240** | −310 | **−€5,190 (−1.71%)** | **−1,585** | 561.2 → **549.2** | **0 / 80** |
+| `B_TEST_SINGLE` | 80 | 80/80 | 261 → **260** veh | −67 | **−€1,450 (−0.38%)** | **−480** | 137.6 → 147.2 | — |
+| `B_DEV_MIX` | 40 | 40/40 | €136,470 → **€132,540** | −44 | **−€3,930 (−2.88%)** | **−1,355** | 551.0 → **538.3** | **0 / 40** |
+| `B_DEV_SINGLE` | 40 | 40/40 | 119 → **118** veh | −88 | **−€1,450 (−0.84%)** | **−480** | 119.8 → 132.5 | — |
+| `FUN_MIX` | 8 | 8/8 | 24 → **22** veh (€18,500 → €17,780) | +29 | **−€720 (−3.89%)** | **−290** | 526.7 → **506.1** | **0 / 8** |
+| `FUN_SINGLE` | 8 | 8/8 | 17 → 17 veh | −6 | €0 (0.00%) | 0 | 81.7 → **81.0** | — |
+| `T30` | 30 | 30/30 | 74 → **73** veh | −31 | **−€2,200 (−1.35%)** | **−480** | 126.5 → 141.9 | — |
+| `A_EUR` | 60 | 60/60 | 121 → 121 veh | +8 | €0 (0.00%) | 0 | 97.2 → 108.3 | — |
+| `A_AUTO` | 60 | 60/60 | 121 → 121 veh | −8 | €0 (0.00%) | 0 | 220.3 → 235.6 | — |
+
+- **Independent local Windows x64 paired verification (`v15 → v16`, 160 orders = 320 audited solves):** `Suite A (EUR)` `51→51 (+0)`, `Suite B (EUR)` `77→76 (−€2,200)`, `trucks_30` `74→73 (−€2,200, −32 pallets)`, `Track2 MIX (30)` `−€3,990 (−168 pallets)`, brand-new `Unseen950k DE40 (20)` `130→126 (−4 veh, −€5,800, −3.08%)`, brand-new `Unseen950k MIX (20)` `229→219 (−10 veh, −€6,150, −2.53%, −212 pallets)` — total **−€20,340**, **−479 pallets**, **160/160 PASS**.
+- **CO₂ override ABI preserved:** The release v16 binaries (`vega_fleet_planner.so` `d50fb211...`, `vega_fleet_planner.dll` `cc19c905...`) preserve `vega_fleet_solve_mix_v2(..., vehicle_co2_kg)` and the audited 3-plan Pareto frontier (`min_eur`, `min_co2`, `min_vehicles`).
+
+### Earlier Fleet Planner v15 release check
+
+The earlier v15 Linux build ran on four vCPUs. Suite B uses 40 development orders and 80 test orders. Each mixed solve considers eight vehicle types. The three totals below sum separate choices per order using scenario tariffs and estimated emissions per trip.
 
 | Current v15 | Orders | Min cost | Min CO₂ | Min vehicles | Mean time |
 |---|---:|---:|---:|---:|---:|
@@ -154,12 +176,12 @@ In a separate Windows x64 rerun, Eurotruck passed all 60 orders. Suite A used 52
 
 ### Why check every stop?
 
-Unloading a 7 t crate took the drive axle **742 kg over its limit** in a control layout that passed at departure. Fleet Planner v15 kept the same two crates on the same trailer and changed their positions.
+Unloading a 7 t crate took the drive axle **742 kg over its limit** in a control layout that passed at departure. Fleet Planner v16 kept the same two crates on the same trailer and changed their positions.
 
 | Layout | Front / rear crate x (mm) | Departure | After stop 1 | Empty |
 | --- | ---: | ---: | ---: | ---: |
 | Manual control | 0 / 10,500 | 10,832 kg | **12,242 kg** | 4,964 kg |
-| Fleet Planner v15 | 5,034 / 8,034 | 8,261 kg | **7,932 kg** | 4,964 kg |
+| Fleet Planner v16 | 5,034 / 8,034 | 8,261 kg | **7,932 kg** | 4,964 kg |
 
 Drive axle loads are rounded to the nearest kg. In this constructed test, each crate measures 3,000 × 2,400 × 1,600 mm. The rear crate comes off first, leaving 8.5 t at the front. Positions are measured from the front bulkhead to each leading edge. The EU_TRAILER_DE_40T preset uses an 11,500 kg drive axle limit. See technical paper `5.2.
 
