@@ -115,7 +115,7 @@ Paired alternating Linux runs against frozen v15 across 11 enterprise suites (**
 | `A_AUTO` | 60 | 60/60 | 121 → 121 veh | −8 | €0 (0.00%) | 0 | 220.3 → 235.6 | — |
 
 - **Independent local Windows x64 paired verification (`v15 → v16`, 160 orders = 320 audited solves):** `Suite A (EUR)` `51→51 (+0)`, `Suite B (EUR)` `77→76 (−€2,200)`, `trucks_30` `74→73 (−€2,200, −32 pallets)`, `Track2 MIX (30)` `−€3,990 (−168 pallets)`, brand-new `Unseen950k DE40 (20)` `130→126 (−4 veh, −€5,800, −3.08%)`, brand-new `Unseen950k MIX (20)` `229→219 (−10 veh, −€6,150, −2.53%, −212 pallets)` — total **−€20,340**, **−479 pallets**, **160/160 PASS**.
-- **CO₂ override ABI preserved:** The release v16 binaries (`vega_fleet_planner.so` `d50fb211...`, `vega_fleet_planner.dll` `cc19c905...`) preserve `vega_fleet_solve_mix_v2(..., vehicle_co2_kg)` and the audited 3-plan Pareto frontier (`min_eur`, `min_co2`, `min_vehicles`).
+- **CO₂ override ABI & DP starvation guard:** The release v16 binaries (`vega_fleet_planner.so` `764fa2ca...`, `vega_fleet_planner.dll` `e341b6c5...`) preserve `vega_fleet_solve_mix_v2(..., vehicle_co2_kg)` and the audited 3-plan Pareto frontier (`min_eur`, `min_co2`, `min_vehicles`), and include a zero-drift Step-2 DP starvation guard verified on 218 Linux Xeon MIX orders (216/218 exact ties vs initial v16, 0 regressions on `FUN_MIX`/`B_DEV_MIX`/`B_TEST_MIX`/`UNSEEN_3000_3029`) and 30 unseen Windows orders (`12W / 18T / 0L`, −€2,670 vs initial v16, −€4,120 vs v15; `C_unseen_3010_a4` €6,160 → **€5,590**, 8 vehicles, 5/5 PASS).
 
 ### Earlier Fleet Planner v15 release check
 
