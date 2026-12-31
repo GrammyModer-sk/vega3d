@@ -26,7 +26,7 @@ The last request shows how to compare cost and emissions. Both vehicles fit the 
 
 ## Capabilities
 
-- **Container loading (`vega_offline_clp`):** single-container 3D packing under 100% bottom support and per-axis vertical rotation masks `(r1, r2, r3)`.
+- **Container loading (`vega_offline_clp` v17):** single-container 3D packing under 100% bottom support and per-axis vertical rotation masks `(r1, r2, r3)`.
 - **Fleet load planning (`vega_fleet_planner` v16):** two-stage palletization (`EUR`, `EUR_HEAVY`, `IND`, `HALF_EUR`, `GMA`, `CP3`, custom, or loose cargo) with parallel `plan_auto_pallet`, full-height fragile underbedding and roof-fitted 2D capping, half-height `<= 1,190 mm` Tier-2 manifests with atomic-column DP, cross-stop heavy/light axle balancing, 14 vehicle and ISO container presets (including 2-lane maritime pinwheel: 11 EUR in 20ft, 25 in 40ft), 6-group segregation (`FOOD`, `HAZMAT`, `CHEMICAL`, `ODOR`, `PHARMA`, `CHILLED`), rear-door LIFO, GLEC/EEA `co2_kg_per_trip` accounting (`vega_fleet_solve_mix_v2`), and 2-beam 5-axle static balance checked at departure and after every unloading stop.
 - **Mixed fleet optimization (`AUTO_FLEET_MIX` v16)** compares valid plans found within the search budget. Read `solution.pareto_frontier` for the lowest cost, lowest emissions and fewest vehicles. These choices can coincide. Set `vehicle_co2_kg` by vehicle code to override the default factors. Each trip contributes to the total.
 - **Online conveyor packing (optional, `K=1`):** separate 1.07 MB CPU neural module for single-item streams without lookahead — 77.66% mean fill on Zhao-300 with 400/400 physics checks passed. [Preview and support rules](./docs/BENCHMARKS.md#online).
@@ -42,28 +42,22 @@ The 200 ms target applies to the native search. HTTP and Python validation take 
 
 [Per-class results, synthetic tests and build details](docs/BENCHMARKS.md#offline-v17) · [Technical paper, section 5.1](docs/VEGA_TECHNICAL_PAPER.pdf#page=5)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ### 2. Fleet Planner v16
 
 Across 11 paired suites against frozen v15 (**526 orders, 526/526 validated** under `python -O`, with an independent homogeneous oracle on every mixed order), Fleet Planner v16 saved **€34,750**, **10,660 kg CO₂**, **938 pallets**, and **18 vehicles**, with **0/188 worse-than-oracle** outcomes (strictly beating the oracle on 141/188 orders) and faster mean solve time on all four mixed suites:
 
-- **Strictly unseen Suite C (60 orders):** DE 40t EUR dropped from `259 → 253` trucks (**−6 trucks / −2.32%**, −143 pallets); 8-vehicle mixed fleet dropped from `€304,590 → €293,480` (**−€11,110 / −3.65%**, −3,110 kg CO₂, `584.2 ms` vs. `591.7 ms`).
-- **Held-out Suite B test (80 orders):** DE 40t EUR dropped `261 → 260` trucks (−67 pallets, `147.2 ms`); 8-vehicle mixed fleet dropped `€303,430 → €298,240` (**−€5,190 / −1.71%**, −310 pallets, −1,585 kg CO₂, `549.2 ms` vs. `561.2 ms`).
-- **Other suites:** `T30` `74 → 73` trucks (−€2,200); `FUN_MIX` `24 → 22` vehicles (−€720, −3.89%); `Suite A` 0 vehicle regressions (`121 → 121` on EUR and AUTO, −8 pallets). Local Windows x64 paired verification on 160 orders (including 40 brand-new unseen orders) confirmed **−€20,340**, **−479 pallets**, and **160/160 PASS**.
+| Suite | Orders | v15 → v16 | Δ EUR (%) | Δ Pallets | Δ CO₂ (kg) | Mean ms (v15 → v16) | Worse Than Oracle |
+| :--- | ---: | :--- | ---: | ---: | ---: | ---: | :---: |
+| **`C_UNSEEN_MIX`** *(brand-new unseen)* | 60 | €304,590 → **€293,480** | **−€11,110 (−3.65%)** | −278 | **−3,110** | 591.7 → **584.2** | **0 / 60** |
+| **`C_UNSEEN_SINGLE`** *(DE 40t EUR)* | 60 | 259 → **253** veh | **−€8,700 (−2.32%)** | −143 | **−2,880** | 142.0 → 165.8 | — |
+| **`B_TEST_MIX`** *(held-out test)* | 80 | €303,430 → **€298,240** | **−€5,190 (−1.71%)** | −310 | **−1,585** | 561.2 → **549.2** | **0 / 80** |
+| **`B_TEST_SINGLE`** *(DE 40t EUR)* | 80 | 261 → **260** veh | **−€1,450 (−0.38%)** | −67 | **−480** | 137.6 → 147.2 | — |
+| **`B_DEV_MIX`** *(dev)* | 40 | €136,470 → **€132,540** | **−€3,930 (−2.88%)** | −44 | **−1,355** | 551.0 → **538.3** | **0 / 40** |
+| **`FUN_MIX`** *(enterprise showcase)* | 8 | 24 → **22** veh (€18,500 → **€17,780**) | **−€720 (−3.89%)** | +29 | **−290** | 526.7 → **506.1** | **0 / 8** |
+| **`T30`** *(30 truck orders)* | 30 | 74 → **73** veh | **−€2,200 (−1.35%)** | −31 | **−480** | 126.5 → 141.9 | — |
+| **`Suite A`** *(EUR / AUTO, 0 regressions)* | 120 | 121 → 121 veh (each) | €0 (0.00%) | −8 (AUTO) | 0 | 97–220 → 108–236 | — |
+
+- Local Windows x64 paired verification on 160 orders (including 40 brand-new unseen orders) confirmed **−€20,340**, **−479 pallets**, and **160/160 PASS**; the release build also includes a zero-drift Step-2 DP starvation guard verified across 218 Linux Xeon orders and 30 unseen Windows orders (`12W / 18T / 0L`, −€2,670 vs. initial v16, −€4,120 vs. v15).
 
 [Full 11-suite v16 tables, paired v14/v15 history and release checks](docs/BENCHMARKS.md#fleet-v16) · [Technical paper, section 5.2](docs/VEGA_TECHNICAL_PAPER.pdf#page=5)
 
